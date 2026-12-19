@@ -8,7 +8,7 @@
 
 
 
-/* Full-width hero artwork, matching the supplied reference composition */
+/* Zoomed-out hero artwork: preserve the full image without cropping */
 .hero{
   display:block;
   position:relative;
@@ -17,12 +17,13 @@
   min-height:740px;
   margin:0;
   padding:65px max(48px,calc((100% - 1280px)/2)) 75px;
+  background-color:#020b07;
   background-image:
     linear-gradient(90deg,rgba(3,12,8,.10) 0%,rgba(3,12,8,0) 62%),
     url('assets/nexus-glass-candlesticks.webp');
   background-repeat:no-repeat;
-  background-position:center center;
-  background-size:cover;
+  background-position:center center, right center;
+  background-size:100% 100%, 88% auto;
 }
 .hero-copy{
   position:relative;
@@ -50,15 +51,15 @@
 .hero-visual{display:none}
 .hero-lead,.hero-text,.hero-actions,.hero-note{max-width:520px}
 @media(max-width:900px){
-  .hero{min-height:650px;padding:55px 32px 65px;background-position:center right;background-size:cover}
+  .hero{min-height:650px;padding:55px 32px 65px;background-position:center center,right center;background-size:100% 100%,92% auto}
   .hero-copy h1{width:62%}
 }
 @media(max-width:700px){
   .hero{
     min-height:650px;
     padding:48px 18px 55px;
-    background-position:58% center;
-    background-size:cover;
+    background-position:center center,right center;
+    background-size:100% 100%,100% auto;
   }
   .hero-copy{width:100%;padding:0}
   .hero-copy h1{
