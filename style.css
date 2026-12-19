@@ -22,7 +22,7 @@
     linear-gradient(90deg,rgba(3,12,8,.10) 0%,rgba(3,12,8,0) 62%),
     url('assets/nexus-glass-candlesticks.webp');
   background-repeat:no-repeat;
-  background-position:center center, right center;
+  background-position:center center, right 30%;
   background-size:100% 100%, 88% auto;
 }
 .hero-copy{
@@ -51,14 +51,14 @@
 .hero-visual{display:none}
 .hero-lead,.hero-text,.hero-actions,.hero-note{max-width:520px}
 @media(max-width:900px){
-  .hero{min-height:650px;padding:55px 32px 65px;background-position:center center,right center;background-size:100% 100%,92% auto}
+  .hero{min-height:650px;padding:55px 32px 65px;background-position:center center,right 30%;background-size:100% 100%,92% auto}
   .hero-copy h1{width:62%}
 }
 @media(max-width:700px){
   .hero{
     min-height:650px;
     padding:48px 18px 55px;
-    background-position:center center,right center;
+    background-position:center center,right 32%;
     background-size:100% 100%,100% auto;
   }
   .hero-copy{width:100%;padding:0}
