@@ -77,3 +77,9 @@
   .hero-copy h1{font-size:42px;letter-spacing:-2px;width:68%}
   .hero-lead,.hero-text,.hero-actions,.hero-note{max-width:68%}
 }
+
+/* Mobile hero spacing: keep the eyebrow clear of the artwork and lift the full slogan */
+@media(max-width:700px){
+  .hero-copy .eyebrow{position:relative;top:-9px}
+  .hero-copy h1{position:relative;top:-10px;padding-bottom:22px}
+}
