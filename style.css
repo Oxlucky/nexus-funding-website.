@@ -93,3 +93,11 @@
   .hero-copy .eyebrow{top:-24px}
   .hero-copy h1{top:-30px}
 }
+
+/* Move the supporting hero copy upward to use the gap beneath the headline */
+@media(max-width:700px){
+  .hero-copy .hero-lead{margin-top:-28px}
+}
+@media(max-width:420px){
+  .hero-copy .hero-lead{margin-top:-32px}
+}
