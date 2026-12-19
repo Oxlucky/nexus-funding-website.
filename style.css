@@ -83,3 +83,13 @@
   .hero-copy .eyebrow{position:relative;top:-9px}
   .hero-copy h1{position:relative;top:-10px;padding-bottom:22px}
 }
+
+/* Fine-tune mobile hero text positions */
+@media(max-width:700px){
+  .hero-copy .eyebrow{top:-24px}
+  .hero-copy h1{top:-26px}
+}
+@media(max-width:420px){
+  .hero-copy .eyebrow{top:-24px}
+  .hero-copy h1{top:-30px}
+}
