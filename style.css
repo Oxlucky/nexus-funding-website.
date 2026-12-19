@@ -5,3 +5,10 @@
 
 .brand-logo{width:48px;height:48px;object-fit:contain;display:block;flex:0 0 auto;border-radius:50%;}
 @media(max-width:700px){.brand-logo{width:44px;height:44px}}
+
+/* Use the supplied emerald glass-candlestick artwork as the homepage hero background */
+.hero{display:block;position:relative;isolation:isolate;min-height:620px;padding:80px 55px 70px;border:1px solid rgba(80,170,115,.25);border-radius:12px;background:linear-gradient(90deg,rgba(4,12,9,.96) 0%,rgba(4,12,9,.88) 34%,rgba(4,12,9,.48) 68%,rgba(4,12,9,.24) 100%),url('assets/hero-glass-candlesticks.webp') 58% center/cover no-repeat}
+.hero-copy{position:relative;z-index:2;max-width:570px}
+.hero-visual{display:none}
+@media(max-width:700px){.hero{min-height:650px;padding:54px 24px 55px;background-image:linear-gradient(90deg,rgba(4,12,9,.93) 0%,rgba(4,12,9,.82) 48%,rgba(4,12,9,.58) 100%),url('assets/hero-glass-candlesticks.webp');background-position:58% center}}
+@media(max-width:420px){.hero{min-height:620px;padding:45px 20px 48px;background-position:58% center}}
