@@ -5,20 +5,3 @@
 
 .brand-logo{width:48px;height:48px;object-fit:contain;display:block;flex:0 0 auto;border-radius:50%;}
 @media(max-width:700px){.brand-logo{width:44px;height:44px}}
-
-
-/* Premium glass candlesticks for the homepage hero */
-.glass-candles{position:relative;z-index:1;height:235px;display:flex;align-items:center;justify-content:center;gap:66px;padding-top:2px}
-.glass-candle{position:relative;width:122px;display:flex;align-items:center;justify-content:center}
-.glass-candle .candle-body{position:relative;display:block;width:100%;border:1px solid rgba(125,245,183,.62);border-radius:12px 13px 11px 10px;background:linear-gradient(105deg,rgba(104,242,163,.18) 0%,rgba(12,135,71,.53) 23%,rgba(0,73,39,.84) 62%,rgba(26,190,106,.48) 100%);box-shadow:inset 5px 0 9px rgba(182,255,215,.16),inset -7px 0 13px rgba(0,255,125,.17),inset 0 -8px 12px rgba(0,20,10,.48),0 0 25px rgba(22,185,101,.15);backdrop-filter:blur(2px)}
-.glass-candle .candle-body:before{content:"";position:absolute;inset:5px 8px;border-left:2px solid rgba(190,255,219,.16);border-right:1px solid rgba(190,255,219,.09);border-radius:7px}
-.glass-candle .candle-body:after{content:"";position:absolute;left:8px;right:8px;top:0;height:5px;border-radius:50%;background:rgba(190,255,219,.22);filter:blur(2px)}
-.glass-candle .candle-wick{position:absolute;left:50%;top:-45px;bottom:-45px;width:7px;transform:translateX(-50%);border:1px solid rgba(164,255,205,.48);border-radius:4px;background:linear-gradient(90deg,rgba(10,75,43,.9),rgba(122,255,190,.42),rgba(4,53,29,.9));box-shadow:0 0 9px rgba(44,213,125,.2)}
-.candle-short{height:100%}
-.candle-short .candle-body{height:150px}
-.candle-short .candle-wick{top:-40px;bottom:-42px}
-.candle-tall{height:100%}
-.candle-tall .candle-body{height:205px}
-.candle-tall .candle-wick{top:-38px;bottom:-42px}
-@media(max-width:700px){.glass-candles{height:200px;gap:52px}.glass-candle{width:100px}.candle-short .candle-body{height:130px}.candle-tall .candle-body{height:178px}.glass-candle .candle-wick{width:6px}}
-@media(max-width:420px){.glass-candles{height:175px;gap:38px}.glass-candle{width:82px}.candle-short .candle-body{height:112px}.candle-tall .candle-body{height:154px}.glass-candle .candle-wick{top:-30px;bottom:-32px}}
