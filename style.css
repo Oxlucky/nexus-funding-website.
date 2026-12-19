@@ -6,27 +6,70 @@
 .brand-logo{width:48px;height:48px;object-fit:contain;display:block;flex:0 0 auto;border-radius:50%;}
 @media(max-width:700px){.brand-logo{width:44px;height:44px}}
 
-/* Glass candlestick artwork is confined to the headline/copy panel only */
+
+/* Headline-only artwork: keep the original image ratio and show the candles on the right */
+.hero{
+  display:block;
+  position:relative;
+  min-height:620px;
+  padding-top:65px;
+  padding-bottom:75px;
+}
 .hero-copy{
   position:relative;
   isolation:isolate;
-  padding:30px 26px 28px;
-  border:1px solid rgba(40,190,112,.24);
-  border-radius:12px;
-  overflow:hidden;
-  background:
-    linear-gradient(90deg,rgba(3,13,9,.88) 0%,rgba(3,13,9,.70) 48%,rgba(3,13,9,.34) 100%),
-    url('assets/nexus-glass-candlesticks.webp') 62% center / cover no-repeat;
-  box-shadow:0 18px 55px rgba(0,0,0,.22);
+  width:100%;
+  max-width:none;
+  padding:0;
+  border:0;
+  border-radius:0;
+  overflow:visible;
+  background:none;
+  box-shadow:none;
 }
-.hero-copy>*{position:relative;z-index:1}
+.hero-copy h1{
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  padding:12px 0 18px;
+  margin-top:25px;
+  overflow:visible;
+}
+.hero-copy h1::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:0;
+  right:0;
+  bottom:0;
+  width:52%;
+  background-image:url('assets/nexus-glass-candlesticks.webp');
+  background-repeat:no-repeat;
+  background-position:right center;
+  background-size:contain;
+  pointer-events:none;
+}
+.hero-visual{display:none}
+.hero-lead,.hero-text,.hero-actions,.hero-note{max-width:520px}
 @media(max-width:700px){
-  .hero-copy{
-    padding:28px 20px 30px;
-    background-image:
-      linear-gradient(90deg,rgba(3,13,9,.90) 0%,rgba(3,13,9,.76) 52%,rgba(3,13,9,.43) 100%),
-      url('assets/nexus-glass-candlesticks.webp');
-    background-position: center, 62% center;
-    background-size: cover, cover;
+  .hero{min-height:0;padding-top:48px;padding-bottom:55px}
+  .hero-copy{width:100%;padding:0}
+  .hero-copy h1{
+    width:100%;
+    font-size:48px;
+    letter-spacing:-2.5px;
+    line-height:1.02;
+    padding:10px 0 14px;
+    margin:18px 0 18px;
   }
+  .hero-copy h1::before{
+    width:42%;
+    background-position:right center;
+    background-size:contain;
+  }
+  .hero-lead,.hero-text,.hero-actions,.hero-note{max-width:100%}
+}
+@media(max-width:420px){
+  .hero-copy h1{font-size:44px;letter-spacing:-2.2px}
+  .hero-copy h1::before{width:40%}
 }
