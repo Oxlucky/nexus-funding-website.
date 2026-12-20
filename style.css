@@ -123,3 +123,7 @@
   .hero{min-height:520px;padding-bottom:12px}
   #challenges.section-block{padding-top:25px}
 }
+
+
+/* Slightly zoom out the overall page for a more comfortable view */
+body{zoom:.95}
