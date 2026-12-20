@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07130f">
+<title>NEXUS FUNDING | Financial Model</title>
+<style>
+:root{--bg:#07130f;--panel:#0e2119;--panel2:#132a20;--line:#244234;--text:#f3f7f3;--muted:#a8b8ae;--green:#1c9b60;--red:#d75b5b;--gold:#d5b66b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#123021 0,#07130f 55%);color:var(--text);font:15px/1.55 'DM Sans',Arial,sans-serif;padding:24px 16px 50px}
+main{max-width:1050px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.brand{font-weight:800;letter-spacing:1.5px}.brand span{color:#55c58a}.tag{color:var(--muted);font-size:12px;letter-spacing:1px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:8px 0 12px}h2{font-size:19px;margin:0 0 16px}.intro{color:var(--muted);max-width:720px;margin:0 0 22px}
+.notice{border:1px solid #806b35;background:#302814;color:#f4df9e;padding:13px 15px;border-radius:12px;margin:18px 0 24px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input{width:100%;background:#07150f;border:1px solid #355342;border-radius:9px;color:white;padding:11px;font-size:15px;outline:none}.field input:focus{border-color:#55c58a}
+.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:right}.table th:first-child,.table td:first-child{text-align:left}.table input{width:80px;max-width:100%;padding:8px;background:#07150f;color:white;border:1px solid #355342;border-radius:7px;text-align:right}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#07150f;border:1px solid var(--line);border-radius:12px;padding:14px}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.metric strong{font-size:clamp(18px,3vw,25px);font-variant-numeric:tabular-nums}.positive{color:#69d49b}.negative{color:#ff8585}.muted{color:var(--muted)}.wide{grid-column:1/-1}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:9px;padding:11px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer}button.secondary{background:#233b2e;border:1px solid #42614e}.foot{color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.top{align-items:flex-start;flex-direction:column}.panel{padding:16px}.table{font-size:12px}.table input{width:66px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">NEXUS <span>FUNDING</span></div><div class="tag">INTERNAL PLANNING MODEL · SIMULATED ACCOUNTS</div></div>
+<h1>Financial sustainability calculator</h1>
+<p class="intro">Estimate challenge revenue, simulated-trading reward obligations and operating results before launching. All inputs are editable; the starting values are planning assumptions, not forecasts or approved business terms.</p>
+<div class="notice"><b>Development tool — not private.</b> This page is not linked from the public homepage, but anyone with its URL may be able to access it. Do not enter passwords, customer information, payment details or other confidential data. We should move it behind a secure admin login before using sensitive business information.</div>
+<div class="grid">
+<section class="panel">
+<h2>1. Challenge sales this month</h2>
+<table class="table"><thead><tr><th>Account</th><th>Price (USD)</th><th>Units sold</th></tr></thead><tbody>
+<tr><td>$10,000</td><td>$59</td><td><input id="q10" type="number" min="0" step="1" value="10"></td></tr>
+<tr><td>$25,000</td><td>$119</td><td><input id="q25" type="number" min="0" step="1" value="10"></td></tr>
+<tr><td>$50,000</td><td>$199</td><td><input id="q50" type="number" min="0" step="1" value="5"></td></tr>
+<tr><td>$100,000</td><td>$349</td><td><input id="q100" type="number" min="0" step="1" value="2"></td></tr>
+</tbody></table>
+<p class="foot">Prices match the current proposed NEXUS ONE page. Change them here to test alternatives.</p>
+</section>
+<section class="panel">
+<h2>2. Evaluation and payout assumptions</h2>
+<div class="fields">
+<div class="field"><label for="pass">Challenge pass rate (%)</label><input id="pass" type="number" min="0" max="100" step=".5" value="10"></div>
+<div class="field"><label for="claim">Passers who earn a payout (%)</label><input id="claim" type="number" min="0" max="100" step=".5" value="60"></div>
+<div class="field"><label for="profit">Average monthly simulated profit (%)</label><input id="profit" type="number" min="0" max="100" step=".1" value="2"></div>
+<div class="field"><label for="split">Trader reward share (%)</label><input id="split" type="number" min="0" max="100" step="1" value="80"></div>
+</div>
+<p class="foot">Reward estimate = passing traders × payout-earning share × average account size × simulated profit rate × trader share. It is an estimate, not a guaranteed payout formula.</p>
+</section>
+<section class="panel">
+<h2>3. Fees and operating costs</h2>
+<div class="fields">
+<div class="field"><label for="processor">Payment processing (%)</label><input id="processor" type="number" min="0" max="100" step=".1" value="3"></div>
+<div class="field"><label for="refund">Refund / chargeback allowance (%)</label><input id="refund" type="number" min="0" max="100" step=".1" value="2"></div>
+<div class="field"><label for="ops">Monthly operating costs (USD)</label><input id="ops" type="number" min="0" step="1" value="150"></div>
+<div class="field"><label for="reserve">Revenue held in payout reserve (%)</label><input id="reserve" type="number" min="0" max="100" step="1" value="20"></div>
+</div>
+<p class="foot">Reserve allocation is shown separately from expenses. It reduces cash available for other uses but is not treated as an operating expense in the profit calculation.</p>
+</section>
+<section class="panel">
+<h2>4. Estimated monthly results</h2>
+<div class="metrics">
+<div class="metric"><small>Challenge sales revenue</small><strong id="revenue">$0</strong></div>
+<div class="metric"><small>Estimated payout obligations</small><strong id="payout">$0</strong></div>
+<div class="metric"><small>Processing + refund allowance</small><strong id="fees">$0</strong></div>
+<div class="metric"><small>Operating costs</small><strong id="costs">$0</strong></div>
+<div class="metric"><small>Operating result before reserve</small><strong id="result">$0</strong></div>
+<div class="metric"><small>Cash set aside in reserve</small><strong id="reserveOut">$0</strong></div>
+<div class="metric wide"><small>Estimated cash remaining after payouts, fees, costs and reserve allocation</small><strong id="cash">$0</strong></div>
+</div>
+<div class="foot" id="detail"></div>
+<div class="actions"><button type="button" id="reset" class="secondary">Reset assumptions</button><button type="button" onclick="window.print()" class="secondary">Print / Save PDF</button></div>
+</section>
+</div>
+<p class="foot">Important: This simplified model does not include taxes, legal/compliance costs, platform fees, fraud losses, customer acquisition costs, payout timing, dormant accounts, repeat purchases or any actual trading revenue. Simulated account balances are not cash assets. Have the final business model and payout terms reviewed before accepting customer payments.</p>
+</main>
+<script>
+const ids=['q10','q25','q50','q100','pass','claim','profit','split','processor','refund','ops','reserve'];
+const defaults={q10:10,q25:10,q50:5,q100:2,pass:10,claim:60,profit:2,split:80,processor:3,refund:2,ops:150,reserve:20};
+const prices=[59,119,199,349],sizes=[10000,25000,50000,100000];
+const val=id=>Math.max(0,Number(document.getElementById(id).value)||0);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+function calc(){
+ const units=[val('q10'),val('q25'),val('q50'),val('q100')];
+ const revenue=units.reduce((s,q,i)=>s+q*prices[i],0);
+ const sold=units.reduce((s,q)=>s+q,0);
+ const avgSize=sold?units.reduce((s,q,i)=>s+q*sizes[i],0)/sold:0;
+ const passers=sold*val('pass')/100;
+ const payoutEarners=passers*val('claim')/100;
+ const payout=payoutEarners*avgSize*val('profit')/100*val('split')/100;
+ const fees=revenue*(val('processor')+val('refund'))/100;
+ const costs=val('ops');
+ const result=revenue-payout-fees-costs;
+ const reserve=revenue*val('reserve')/100;
+ const cash=result-reserve;
+ const set=(id,n,cls)=>{const el=document.getElementById(id);el.textContent=money(n);el.className=cls||''};
+ set('revenue',revenue);set('payout',payout,'negative');set('fees',fees);set('costs',costs);
+ set('result',result,result>=0?'positive':'negative');set('reserveOut',reserve);set('cash',cash,cash>=0?'positive':'negative');
+ document.getElementById('detail').textContent='Estimated challenge sales: '+sold.toFixed(1)+' · Expected passers: '+passers.toFixed(1)+' · Expected payout earners: '+payoutEarners.toFixed(1)+' · Weighted average account size: '+money(avgSize)+'.';
+}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',calc));
+document.getElementById('reset').addEventListener('click',()=>{ids.forEach(id=>document.getElementById(id).value=defaults[id]);calc()});
+calc();
+</script></body></html>
