@@ -112,3 +112,14 @@
   .hero{min-height:590px;padding-bottom:30px}
   #challenges.section-block{padding-top:45px}
 }
+
+
+/* Further tighten the hero-to-challenges gap */
+@media(min-width:701px){
+  .hero{min-height:610px;padding-bottom:15px}
+  #challenges.section-block{padding-top:40px}
+}
+@media(max-width:700px){
+  .hero{min-height:520px;padding-bottom:12px}
+  #challenges.section-block{padding-top:25px}
+}
