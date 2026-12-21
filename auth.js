@@ -49,14 +49,14 @@ form.addEventListener("submit",async event=>{
   }else if(mode==="signup"){
    const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName.value.trim()},emailRedirectTo:window.location.origin+"/auth.html"}});
    if(error)throw error;
-   if(data.session)showMessage("Your account has been created and you are signed in. The trader dashboard is the next development step.");
+   if(data.session){showMessage("Your account has been created. Opening your trader dashboard…");window.location.assign("dashboard.html");}
    else showMessage("Registration received. Check your email for a verification link, then return here to log in.");
    form.reset();
   }else{
    const {error}=await client.auth.signInWithPassword({email,password});
    if(error)throw error;
-   showMessage("You are signed in successfully. The secure trader dashboard is being built; your account is not yet linked to a challenge.");
-   form.reset();
+   showMessage("Login successful. Opening your trader dashboard…");
+   window.location.assign("dashboard.html");
   }
  }catch(error){showMessage(error.message||"We could not complete that request. Please try again.",true);}
  finally{submitButton.disabled=false;}
