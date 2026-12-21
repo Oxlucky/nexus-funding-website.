@@ -26,24 +26,38 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_WUPyeknbVARFOtlrql4TMA_mMaGmlMU";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const identity=document.getElementById("identity"),run=document.getElementById("run"),results=document.getElementById("results");
 let user=null;
-function item(title,detail,ok){const el=document.createElement("div");el.className="result "+(ok?"pass":"fail");const h=document.createElement("strong");h.textContent=(ok?"PASS — ":"CHECK — ")+title;const p=document.createElement("p");p.textContent=detail;el.append(h,p);results.append(el);}
+function item(title,detail,status){const el=document.createElement("div");el.className="result "+status;const h=document.createElement("strong");h.textContent=(status==="pass"?"PASS — ":status==="fail"?"FAIL — ":"CHECK — ")+title;const p=document.createElement("p");p.textContent=detail;el.append(h,p);results.append(el);}
 (async()=>{const {data,error}=await client.auth.getUser();if(error||!data.user){identity.textContent="No active login found. Log in through the trader portal first.";return;}user=data.user;identity.textContent="Signed in as: "+(user.email||"authenticated trader");run.disabled=false;})();
 run.addEventListener("click",async()=>{
  run.disabled=true;results.replaceChildren();
  try{
   const {data:profiles,error:profileError}=await client.from("profiles").select("id,display_name");
   if(profileError)throw profileError;
-  const own=profiles.filter(p=>p.id===user.id);
-  const passed=profiles.length===1&&own.length===1;
-  item("Profile isolation",passed?"The query returned exactly one profile, belonging to the signed-in trader.":"The query returned "+profiles.length+" profile row(s), including "+own.length+" belonging to this trader. Review the RLS policy.",passed);
-  const checks=[["Challenges","challenges","id"],["Payments","payments","id"],["Payout requests","payout_requests","id"]];
-  for(const [label,table,column] of checks){
-   const {data,error}=await client.from(table).select(column);
-   if(error){item(label,"Could not test this table: "+error.message,false);}
-   else item(label,"Visible rows: "+data.length+". RLS should restrict these rows to the signed-in trader.",true);
+  const ownProfiles=profiles.filter(p=>p.id===user.id);
+  const profilePass=profiles.length===1&&ownProfiles.length===1;
+  item("Profile isolation",profilePass?"Exactly one profile was returned, and it belongs to the signed-in trader.":"Returned "+profiles.length+" profile row(s); "+ownProfiles.length+" belong to the signed-in trader. Expected exactly one own profile.",profilePass?"pass":"fail");
+  const checks=[
+   {label:"Challenges",table:"challenges",expectedOne:true},
+   {label:"Payments",table:"payments",expectedOne:false},
+   {label:"Payout requests",table:"payout_requests",expectedOne:false}
+  ];
+  for(const check of checks){
+   const {data,error}=await client.from(check.table).select("id,trader_id");
+   if(error){item(check.label,"Could not test this table: "+error.message,"fail");continue;}
+   const foreign=data.filter(row=>row.trader_id!==user.id);
+   if(foreign.length>0){
+    item(check.label,"SECURITY FAILURE: "+foreign.length+" row(s) belong to another trader. Total visible rows: "+data.length+".","fail");
+   }else if(data.length===0){
+    item(check.label,"No rows exist, so ownership isolation cannot yet be demonstrated for this table.","check");
+   }else if(check.expectedOne&&data.length!==1){
+    item(check.label,"All returned rows belong to this trader, but expected exactly one seeded test challenge; found "+data.length+".","check");
+   }else{
+    item(check.label,"All "+data.length+" visible row(s) belong to the signed-in trader. No other trader's rows were returned.", "pass");
+   }
   }
- }catch(e){item("Test error",e.message||"Unexpected error",false);}
+ }catch(e){item("Test error",e.message||"Unexpected error","fail");}
  finally{run.disabled=false;}
+});
 });
 </script>
 </body>
