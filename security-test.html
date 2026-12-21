@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS FUNDING — Security Check</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:24px;background:#07110d;color:#f3f7f4;font-family:Arial,sans-serif}.card{max-width:620px;margin:32px auto;padding:24px;border:1px solid #244b38;border-radius:18px;background:#0d1b14}h1{color:#55c783;font-size:24px}p{color:#c1cec5;line-height:1.5}.muted{font-size:13px;color:#91a398}.result{padding:14px;margin:12px 0;border-radius:10px;background:#14271c}.pass{border-left:4px solid #39c878}.fail{border-left:4px solid #ef6666}button{width:100%;padding:14px;border:0;border-radius:9px;background:#2fbd70;color:#041109;font-weight:bold;font-size:16px;margin-top:14px}a{color:#72d99a}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>NEXUS FUNDING</h1>
+<h2>Trader data-isolation test</h2>
+<p>This page checks what the currently signed-in trader can read through the normal authenticated app connection. It does not display passwords or session tokens.</p>
+<div id="identity" class="result">Checking login session…</div>
+<button id="run" disabled>Run security test</button>
+<div id="results"></div>
+<p class="muted">Temporary development test. Do not use this page as an admin dashboard.</p>
+<p><a href="dashboard.html">Return to trader dashboard</a></p>
+</main>
+<script>
+const SUPABASE_URL="https://envtjllyrktyuhqazqmo.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_WUPyeknbVARFOtlrql4TMA_mMaGmlMU";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const identity=document.getElementById("identity"),run=document.getElementById("run"),results=document.getElementById("results");
+let user=null;
+function item(title,detail,ok){const el=document.createElement("div");el.className="result "+(ok?"pass":"fail");const h=document.createElement("strong");h.textContent=(ok?"PASS — ":"CHECK — ")+title;const p=document.createElement("p");p.textContent=detail;el.append(h,p);results.append(el);}
+(async()=>{const {data,error}=await client.auth.getUser();if(error||!data.user){identity.textContent="No active login found. Log in through the trader portal first.";return;}user=data.user;identity.textContent="Signed in as: "+(user.email||"authenticated trader");run.disabled=false;})();
+run.addEventListener("click",async()=>{
+ run.disabled=true;results.replaceChildren();
+ try{
+  const {data:profiles,error:profileError}=await client.from("profiles").select("id,display_name");
+  if(profileError)throw profileError;
+  const own=profiles.filter(p=>p.id===user.id);
+  const passed=profiles.length===1&&own.length===1;
+  item("Profile isolation",passed?"The query returned exactly one profile, belonging to the signed-in trader.":"The query returned "+profiles.length+" profile row(s), including "+own.length+" belonging to this trader. Review the RLS policy.",passed);
+  const checks=[["Challenges","challenges","id"],["Payments","payments","id"],["Payout requests","payout_requests","id"]];
+  for(const [label,table,column] of checks){
+   const {data,error}=await client.from(table).select(column);
+   if(error){item(label,"Could not test this table: "+error.message,false);}
+   else item(label,"Visible rows: "+data.length+". RLS should restrict these rows to the signed-in trader.",true);
+  }
+ }catch(e){item("Test error",e.message||"Unexpected error",false);}
+ finally{run.disabled=false;}
+});
+</script>
+</body>
+</html>
