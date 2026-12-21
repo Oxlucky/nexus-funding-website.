@@ -27,7 +27,7 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)
 const identity=document.getElementById("identity"),run=document.getElementById("run"),results=document.getElementById("results");
 let user=null;
 function item(title,detail,status){const el=document.createElement("div");el.className="result "+status;const h=document.createElement("strong");h.textContent=(status==="pass"?"PASS — ":status==="fail"?"FAIL — ":"CHECK — ")+title;const p=document.createElement("p");p.textContent=detail;el.append(h,p);results.append(el);}
-(async()=>{const {data,error}=await client.auth.getUser();if(error||!data.user){identity.textContent="No active login found. Log in through the trader portal first.";return;}user=data.user;identity.textContent="Signed in as: "+(user.email||"authenticated trader");run.disabled=false;})();
+(async()=>{try{const {data,error}=await client.auth.getSession();if(error||!data.session?.user){identity.textContent="No active login found. Log in through the trader portal first.";return;}user=data.session.user;identity.textContent="Signed in as: "+(user.email||"authenticated trader");run.disabled=false;}catch(e){identity.textContent="Could not read login session: "+(e.message||"Please refresh the page.");}})();
 run.addEventListener("click",async()=>{
  run.disabled=true;results.replaceChildren();
  try{
@@ -57,7 +57,6 @@ run.addEventListener("click",async()=>{
   }
  }catch(e){item("Test error",e.message||"Unexpected error","fail");}
  finally{run.disabled=false;}
-});
 });
 </script>
 </body>
