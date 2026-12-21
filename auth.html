@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07130f"><title>Trader Access | NEXUS FUNDING</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07130f;--panel:#0d1d17;--green:#159957;--mint:#087A45;--white:#fff;--muted:#b7c4bc;--line:rgba(210,238,222,.13);--font:'DM Sans',sans-serif;--display:'Manrope',sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#143624 0%,var(--bg) 58%);color:var(--white);font-family:var(--font);display:flex;flex-direction:column}
+header{width:min(1160px,calc(100% - 40px));margin:auto;min-height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;color:white;text-decoration:none}.brand img{width:43px;height:43px;object-fit:contain}.brand-name{font:800 15px var(--display);letter-spacing:1.3px}.brand-name b{color:var(--mint)}.brand-name small{display:block;font:600 8px var(--font);letter-spacing:2.3px;color:#91a79a;margin-top:5px}
+.back{color:#c6d8cc;text-decoration:none;font-size:12px}.back:hover{color:#42c987}
+main{width:min(460px,calc(100% - 36px));margin:55px auto 70px;flex:1}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;color:#20b86a}.panel{margin-top:15px;padding:32px;background:linear-gradient(145deg,#10251c,#0b1913);border:1px solid #31533e;border-radius:12px;box-shadow:0 24px 80px #0004}
+h1{font:800 30px/1.2 var(--display);letter-spacing:-1px;margin:10px 0}.intro{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:25px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}.tabs button{padding:11px;border:1px solid var(--line);background:#09150f;color:#b7c4bc;border-radius:5px;font:600 12px var(--font);cursor:pointer}.tabs button.active{background:#123321;border-color:#268b57;color:#fff}
+label{display:block;font-size:11px;color:#d7e5dc;margin:14px 0 7px}input{width:100%;padding:13px 14px;background:#07130f;border:1px solid #345340;border-radius:5px;color:white;font:13px var(--font);outline:none}input:focus{border-color:#20b86a}input::placeholder{color:#708477}
+.submit{width:100%;margin-top:22px;padding:14px;border:0;border-radius:5px;background:var(--green);color:#04140c;font:700 12px var(--font);cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}
+.message{display:none;margin-top:16px;padding:12px;border-radius:5px;font-size:12px;line-height:1.6;background:#102a1d;border:1px solid #286342;color:#d8f7e5}.message.error{background:#301614;border-color:#813a32;color:#ffd9d4}.fine{font-size:10px;color:#84988b;line-height:1.6;margin-top:18px}
+@media(max-width:520px){.panel{padding:24px}main{margin-top:35px}}
+</style></head>
+<body>
+<header><a class="brand" href="index.html"><img src="assets/nexus-funding-logo.webp" alt="NEXUS FUNDING"><span class="brand-name">NEXUS <b>FUNDING</b><small>TRADE. PROVE. EARN.</small></span></a><a class="back" href="index.html">← Back to website</a></header>
+<main><div class="eyebrow">TRADER PORTAL · EARLY ACCESS</div><section class="panel">
+<h1 id="heading">Welcome back.</h1><p class="intro" id="intro">Sign in to access your NEXUS FUNDING trader account.</p>
+<div class="tabs"><button type="button" id="loginTab" class="active">Login</button><button type="button" id="signupTab">Create account</button></div>
+<form id="authForm">
+<div id="nameField" hidden><label for="fullName">Full name</label><input id="fullName" type="text" autocomplete="name" placeholder="Your full name"></div>
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+<button class="submit" id="submitButton" type="submit">Login securely</button>
+</form><div class="message" id="message" role="status" aria-live="polite"></div>
+<p class="fine">NEXUS FUNDING is still under development. Creating an account does not purchase a challenge or activate a trading account. Never share your password with anyone.</p>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js"></script>
+</body></html>
