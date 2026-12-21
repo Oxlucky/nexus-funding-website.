@@ -30,7 +30,7 @@ form.addEventListener("submit",async event=>{
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
   if(mode==="signup"){
-   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName.value.trim()}}});
+   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName.value.trim()},emailRedirectTo:window.location.origin+"/auth.html"}});
    if(error) throw error;
    if(data.session) showMessage("Your account has been created and you are signed in. The trader dashboard is the next development step.");
    else showMessage("Registration received. Check your email for a verification link, then return here to log in.");
