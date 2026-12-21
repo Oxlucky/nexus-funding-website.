@@ -5,6 +5,27 @@ const byId=id=>document.getElementById(id);
 function message(text,error=false){const el=byId("message");el.textContent=text;el.classList.toggle("error",error);el.style.display="block";}
 function formatDate(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});}
 function addText(parent,tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;parent.appendChild(el);return el;}
+let currentUserId=null;
+let currentDisplayName="";
+function setupProfileEditor(){
+ const form=byId("profileForm");
+ const input=byId("displayNameInput");
+ byId("editProfileButton").addEventListener("click",()=>{input.value=currentDisplayName;form.classList.add("open");input.focus();});
+ byId("cancelProfileButton").addEventListener("click",()=>{form.classList.remove("open");input.value=currentDisplayName;});
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const newName=input.value.trim();
+  if(newName.length<2||newName.length>60){message("Please enter a name between 2 and 60 characters.",true);return;}
+  const saveButton=byId("saveProfileButton");saveButton.disabled=true;saveButton.textContent="Saving…";
+  try{
+   const {data,error}=await supabaseClient.from("profiles").update({display_name:newName}).eq("id",currentUserId).select("id,display_name").maybeSingle();
+   if(error)throw error;
+   if(!data)throw new Error("Your profile was not updated. Please refresh and try again.");
+   currentDisplayName=data.display_name;byId("traderName").textContent=currentDisplayName;form.classList.remove("open");message("Your display name has been updated successfully.");
+  }catch(error){message(error.message||"We couldn't update your name. Please try again.",true);}
+  finally{saveButton.disabled=false;saveButton.textContent="Save changes";}
+ });
+}
 async function loadDashboard(){
  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
  if(sessionError)throw sessionError;
@@ -14,7 +35,10 @@ async function loadDashboard(){
  byId("createdAt").textContent=formatDate(session.user.created_at);
  const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("display_name,created_at").eq("id",session.user.id).maybeSingle();
  if(profileError)throw profileError;
- byId("traderName").textContent=profile?.display_name||session.user.user_metadata?.full_name||"Trader";
+ currentUserId=session.user.id;
+ currentDisplayName=profile?.display_name||session.user.user_metadata?.full_name||"Trader";
+ byId("traderName").textContent=currentDisplayName;
+ setupProfileEditor();
  const {data:challenges,error:challengeError}=await supabaseClient.from("challenges").select("id,account_size,purchase_price,currency,payment_status,challenge_status,purchased_at").eq("trader_id",session.user.id).order("created_at",{ascending:false});
  if(challengeError)throw challengeError;
  const list=byId("challengeList");list.replaceChildren();
