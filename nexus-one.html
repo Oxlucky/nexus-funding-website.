@@ -29,8 +29,8 @@
 <main>
 <section class="challenge-hero"><div class="section-wrap"><div class="eyebrow"><i></i> THE FOUNDING PROGRAMME</div><h1>NEXUS <span style="color:var(--mint)">ONE.</span></h1><p>One focused evaluation built around clear objectives, defined risk boundaries and disciplined Forex and Gold trading. Show consistency through your process — not just one good trade.</p></div></section>
 <section class="section-wrap account-section"><div class="account-heading"><span class="proposed-pill">PROPOSED LAUNCH PRICING</span><h2>CHOOSE YOUR ACCOUNT SIZE.</h2><p>Select the account level that fits your trading approach.</p></div>
-<div class="account-grid">
-<article class="account-card"><div class="size">$10,000 ACCOUNT</div><div class="price">$59</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A focused starting account.</p></article>
+<div class="selected-plan-note" id="selectedPlanNote" role="status"></div><div class="account-grid">
+<article class="account-card" data-account-size="10000"><div class="size">$10,000 ACCOUNT</div><div class="price">$59</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A focused starting account.</p></article>
 <article class="account-card featured" data-account-size="25000"><div class="size">$25,000 ACCOUNT</div><div class="price">$119</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A balanced account option.</p></article>
 <article class="account-card" data-account-size="50000"><div class="size">$50,000 ACCOUNT</div><div class="price">$199</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">For a larger evaluation target.</p></article>
 <article class="account-card" data-account-size="100000"><div class="size">$100,000 ACCOUNT</div><div class="price">$349</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">Our largest proposed account.</p></article>
@@ -48,13 +48,13 @@
  const params=new URLSearchParams(window.location.search);
  const selectedSize=params.get("account_size");
  if(!selectedSize)return;
- const card=document.querySelector('.account-card[data-account-size="'+selectedSize+'"]');
+ const card=Array.from(document.querySelectorAll(".account-card")).find(item=>item.dataset.accountSize===selectedSize);
  if(!card)return;
  card.classList.add("selected");
  const size=Number(selectedSize).toLocaleString("en-US");
  const price=card.querySelector(".price")?.textContent||"";
  const note=document.getElementById("selectedPlanNote");
- note.innerHTML="<strong>Selected challenge:</strong> $"+size+" account · "+price+" proposed fee. Purchases are not open yet.";
+ note.textContent="Selected challenge: $"+size+" account · "+price+" proposed fee. Purchases are not open yet.";
  note.classList.add("show");
  card.scrollIntoView({behavior:"smooth",block:"center"});
 })();
