@@ -5,6 +5,7 @@ const form=document.getElementById("authForm"),loginTab=document.getElementById(
 const nameField=document.getElementById("nameField"),fullName=document.getElementById("fullName"),heading=document.getElementById("heading"),intro=document.getElementById("intro");
 const submitButton=document.getElementById("submitButton"),message=document.getElementById("message"),forgotButton=document.getElementById("forgotButton");
 const passwordInput=document.getElementById("password");
+const confirmPasswordField=document.getElementById("confirmPasswordField"),confirmPasswordInput=document.getElementById("confirmPassword");
 let mode="login";
 function showMessage(text,error=false){message.textContent=text;message.classList.toggle("error",error);message.style.display="block";}
 function setMode(next){
@@ -12,6 +13,7 @@ function setMode(next){
  const signup=mode==="signup";
  loginTab.classList.toggle("active",mode==="login");signupTab.classList.toggle("active",signup);
  nameField.hidden=!signup;fullName.required=signup;
+ confirmPasswordField.hidden=mode!=="recovery";confirmPasswordInput.required=mode==="recovery";
  loginTab.hidden=mode==="recovery";signupTab.hidden=mode==="recovery";
  forgotButton.hidden=mode!=="login";
  const label=document.querySelector('label[for="password"]');
@@ -44,6 +46,7 @@ form.addEventListener("submit",async event=>{
  try{
   const email=document.getElementById("email").value.trim(),password=passwordInput.value;
   if(mode==="recovery"){
+   if(password!==confirmPasswordInput.value){showMessage("The passwords do not match. Please enter the same password in both fields.",true);return;}
    const {error}=await client.auth.updateUser({password});
    if(error)throw error;
    showMessage("Your password has been updated. You can now log in with your new password.");
