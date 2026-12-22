@@ -85,4 +85,10 @@ byId("logoutButton").addEventListener("click",async()=>{
   button.textContent="Logout";
  }
 });
+// Keep the dashboard protected if this session is signed out or expires in another tab.
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"||(!session&&event==="TOKEN_REFRESHED")){
+  window.location.replace("auth.html");
+ }
+});
 loadDashboard().catch(error=>{byId("accountStatus").textContent="Needs attention";message(error.message||"We couldn't load your account data. Please refresh and try again.",true);});
