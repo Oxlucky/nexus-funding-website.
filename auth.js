@@ -49,8 +49,8 @@ form.addEventListener("submit",async event=>{
    if(password!==confirmPasswordInput.value){showMessage("The passwords do not match. Please enter the same password in both fields.",true);return;}
    const {error}=await client.auth.updateUser({password});
    if(error)throw error;
-   showMessage("Your password has been updated. You can now log in with your new password.");
    form.reset();setMode("login");
+   showMessage("Your password has been updated. You can now log in with your new password.");
   }else if(mode==="signup"){
    const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName.value.trim()},emailRedirectTo:window.location.origin+"/auth.html"}});
    if(error)throw error;
