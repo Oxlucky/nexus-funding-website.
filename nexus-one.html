@@ -11,7 +11,7 @@
 .challenge-hero{padding:76px 0 55px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#17432b 0%,#07130f 66%)}
 .challenge-hero .eyebrow{justify-content:center}.challenge-hero h1{font-size:clamp(42px,7vw,72px);letter-spacing:-3px;margin:20px 0 14px}.challenge-hero p{max-width:650px;margin:0 auto;color:var(--muted);font-size:14px;line-height:1.9}
 .account-section{padding:55px 0 85px}.account-heading{text-align:center;margin-bottom:32px}.account-heading h2{font:800 clamp(27px,4vw,39px)/1.15 var(--display);margin:0 0 10px}.account-heading p{font-size:12px;color:var(--muted)}
-.account-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.account-card{padding:25px 19px;background:linear-gradient(160deg,#10271c,#091710);border:1px solid #294b36;border-radius:9px;text-align:center}.account-card.featured{border-color:#159957;box-shadow:0 0 28px #15995718}.account-card .size{font:700 13px var(--display);color:#b6c8bc;letter-spacing:1px}.account-card .price{font:800 37px var(--display);letter-spacing:-1.5px;margin:12px 0 3px}.account-card .label{font-size:8px;color:#8ea394;letter-spacing:1.5px}.account-card .account-note{font-size:10px;color:var(--muted);margin:17px 0 0}
+.account-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.account-card{padding:25px 19px;background:linear-gradient(160deg,#10271c,#091710);border:1px solid #294b36;border-radius:9px;text-align:center}.account-card.featured{border-color:#159957;box-shadow:0 0 28px #15995718}.account-card.selected{border-color:#20b86a;box-shadow:0 0 0 2px #20b86a55,0 0 30px #15995725}.selected-plan-note{display:none;max-width:680px;margin:0 auto 22px;padding:13px 16px;border:1px solid #159957;border-radius:6px;background:#0c2418;color:#dff8e9;font-size:12px}.selected-plan-note.show{display:block}.selected-plan-note strong{color:#20b86a}.account-card .size{font:700 13px var(--display);color:#b6c8bc;letter-spacing:1px}.account-card .price{font:800 37px var(--display);letter-spacing:-1.5px;margin:12px 0 3px}.account-card .label{font-size:8px;color:#8ea394;letter-spacing:1.5px}.account-card .account-note{font-size:10px;color:var(--muted);margin:17px 0 0}
 .proposed-pill{display:inline-block;padding:6px 9px;border:1px solid #34714f;border-radius:3px;color:#37c987;font-size:8px;letter-spacing:1.4px;margin-bottom:14px}
 .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:30px}.metric{padding:20px;border:1px solid var(--line);border-radius:7px;background:#0c1d15}.metric strong{display:block;font:800 28px var(--display);color:var(--mint)}.metric span{font-size:9px;letter-spacing:1px;color:#a9b9af}
 .detail-section{padding:70px 0;border-top:1px solid var(--line)}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}.detail-grid h2{font:800 32px/1.15 var(--display);letter-spacing:-1px;margin:12px 0}.detail-grid p{font-size:12px;line-height:1.9;color:var(--muted)}.detail-list{display:grid;gap:12px}.detail-list div{display:flex;gap:12px;padding:14px 15px;background:#0c1d15;border:1px solid var(--line);border-radius:6px;font-size:11px;color:#dce9e0}.detail-list b{color:var(--mint)}
@@ -31,9 +31,9 @@
 <section class="section-wrap account-section"><div class="account-heading"><span class="proposed-pill">PROPOSED LAUNCH PRICING</span><h2>CHOOSE YOUR ACCOUNT SIZE.</h2><p>Select the account level that fits your trading approach.</p></div>
 <div class="account-grid">
 <article class="account-card"><div class="size">$10,000 ACCOUNT</div><div class="price">$59</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A focused starting account.</p></article>
-<article class="account-card featured"><div class="size">$25,000 ACCOUNT</div><div class="price">$119</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A balanced account option.</p></article>
-<article class="account-card"><div class="size">$50,000 ACCOUNT</div><div class="price">$199</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">For a larger evaluation target.</p></article>
-<article class="account-card"><div class="size">$100,000 ACCOUNT</div><div class="price">$349</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">Our largest proposed account.</p></article>
+<article class="account-card featured" data-account-size="25000"><div class="size">$25,000 ACCOUNT</div><div class="price">$119</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A balanced account option.</p></article>
+<article class="account-card" data-account-size="50000"><div class="size">$50,000 ACCOUNT</div><div class="price">$199</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">For a larger evaluation target.</p></article>
+<article class="account-card" data-account-size="100000"><div class="size">$100,000 ACCOUNT</div><div class="price">$349</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">Our largest proposed account.</p></article>
 </div>
 <div class="metric-grid"><div class="metric"><strong>8%</strong><span>PROFIT TARGET</span></div><div class="metric"><strong>4%</strong><span>DAILY LOSS LIMIT</span></div><div class="metric"><strong>8%</strong><span>MAXIMUM LOSS</span></div><div class="metric"><strong>80/20</strong><span>PROPOSED PROFIT SPLIT</span></div></div>
 <div class="launch-note"><strong>Launch status:</strong> NEXUS ONE is currently a development preview. Challenge purchases are not open. Pricing, objectives, account conditions and reward arrangements remain proposals until the final rules and operating systems are approved.</div>
@@ -43,4 +43,20 @@
 <section class="page-cta"><div class="section-wrap"><h2>BUILT FOR THE DISCIPLINED.</h2><p>We're preparing the systems and rules before opening applications.</p><a class="button button-primary" href="index.html">Return to NEXUS FUNDING <span>↗</span></a></div></section>
 </main>
 <footer><div class="section-wrap footer-inner"><a class="brand" href="index.html"><img class="brand-logo" src="assets/nexus-funding-logo.webp" alt="NEXUS FUNDING logo"><span class="brand-name">NEXUS <b>FUNDING</b><small>TRADE. PROVE. EARN.</small></span></a><p>© <span id="year"></span> NEXUS FUNDING. All rights reserved.</p><a href="#">Back to top ↑</a></div><div class="section-wrap footer-disclaimer">NEXUS FUNDING is under development. The information on this page is a proposal and is not an offer to purchase a challenge. Trading involves risk. Final terms and conditions will apply.</div></footer>
+<script>
+(function(){
+ const params=new URLSearchParams(window.location.search);
+ const selectedSize=params.get("account_size");
+ if(!selectedSize)return;
+ const card=document.querySelector('.account-card[data-account-size="'+selectedSize+'"]');
+ if(!card)return;
+ card.classList.add("selected");
+ const size=Number(selectedSize).toLocaleString("en-US");
+ const price=card.querySelector(".price")?.textContent||"";
+ const note=document.getElementById("selectedPlanNote");
+ note.innerHTML="<strong>Selected challenge:</strong> $"+size+" account · "+price+" proposed fee. Purchases are not open yet.";
+ note.classList.add("show");
+ card.scrollIntoView({behavior:"smooth",block:"center"});
+})();
+</script>
 <script src="script.js"></script></body></html>
