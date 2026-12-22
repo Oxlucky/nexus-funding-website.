@@ -63,6 +63,11 @@ async function loadDashboard(){
   addText(card,"strong","$"+Number(plan.account_size).toLocaleString());
   addText(card,"span",Number(plan.price).toLocaleString("en-US",{style:"currency",currency:plan.currency||"USD",maximumFractionDigits:0}));
   addText(card,"small","NEXUS ONE · PURCHASES NOT OPEN");
+  const viewLink=document.createElement("a");
+  viewLink.className="view-challenge";
+  viewLink.href="nexus-one.html?account_size="+encodeURIComponent(String(plan.account_size));
+  viewLink.textContent="View Challenge →";
+  card.appendChild(viewLink);
   planList.appendChild(card);
  });
 }
