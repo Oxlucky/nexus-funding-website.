@@ -39,6 +39,8 @@ forgotButton.addEventListener("click",async()=>{
 });
 form.addEventListener("submit",async event=>{
  event.preventDefault();message.style.display="none";submitButton.disabled=true;
+ const originalButtonText=submitButton.textContent;
+ submitButton.textContent=mode==="signup"?"Creating account…":mode==="recovery"?"Updating password…":"Logging in…";
  try{
   const email=document.getElementById("email").value.trim(),password=passwordInput.value;
   if(mode==="recovery"){
@@ -59,6 +61,6 @@ form.addEventListener("submit",async event=>{
    window.location.assign("dashboard.html");
   }
  }catch(error){showMessage(error.message||"We could not complete that request. Please try again.",true);}
- finally{submitButton.disabled=false;}
+ finally{submitButton.disabled=false;submitButton.textContent=originalButtonText;}
 });
 if(new URLSearchParams(window.location.search).get("mode")==="recovery")setMode("recovery");
