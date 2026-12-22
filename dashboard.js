@@ -43,8 +43,7 @@ async function loadTradingPerformance(challengeIds){
   const net=t=>Number(t.profit||0)+Number(t.commission||0)+Number(t.swap||0);
   const total=closed.reduce((sum,t)=>sum+net(t),0),wins=closed.filter(t=>net(t)>0).length,losses=closed.filter(t=>net(t)<0).length;
   metrics.replaceChildren();metrics.className="data-grid";
-  const values=[["Closed trades",String(closed.length)],["Winning trades",String(wins)],["Losing trades",String(losses)],["Net trading P/L",money(total)]];
-  if(closed.length){values.splice(3,0,["Win rate",((wins/closed.length)*100).toFixed(1)+"%"]);values.pop();}
+  const values=[["Closed trades",String(closed.length)],["Winning trades",String(wins)],["Losing trades",String(losses)],["Win rate",closed.length?((wins/closed.length)*100).toFixed(1)+"%":"—"],["Net trading P/L",money(total)]];
   values.forEach(([label,value])=>{const card=document.createElement("article");card.className="metric";addText(card,"small",label);const v=addText(card,"strong",value);if(label==="Net trading P/L")v.className=total>=0?"positive":"negative";metrics.appendChild(card);});
   const recent=closed.slice(0,10);
   if(!recent.length)setEmpty("recentTrades","No closed trades have been synced yet.");
