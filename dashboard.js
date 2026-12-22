@@ -26,6 +26,46 @@ function setupProfileEditor(){
   finally{saveButton.disabled=false;saveButton.textContent="Save changes";}
  });
 }
+function money(value,currency="USD"){const n=Number(value||0);return n.toLocaleString(undefined,{style:"currency",currency:currency||"USD",maximumFractionDigits:2});}
+function setEmpty(id,text){const el=byId(id);el.className="empty";el.textContent=text;}
+function makeTable(headers,rows){const wrap=document.createElement("div");wrap.className="data-panel";const table=document.createElement("table");table.className="data-table";const thead=document.createElement("thead"),headRow=document.createElement("tr");headers.forEach(label=>addText(headRow,"th",label));thead.appendChild(headRow);table.appendChild(thead);const tbody=document.createElement("tbody");rows.forEach(values=>{const tr=document.createElement("tr");values.forEach(value=>{const td=document.createElement("td");if(value&&typeof value==="object"&&value.className){td.className=value.className;td.textContent=value.text;}else td.textContent=String(value??"—");tr.appendChild(td);});tbody.appendChild(tr);});table.appendChild(tbody);wrap.appendChild(table);return wrap;}
+async function loadTradingPerformance(challengeIds){
+ const metrics=byId("performanceMetrics");
+ try{
+  if(!challengeIds.length){setEmpty("performanceMetrics","No challenge account is linked yet. Trading statistics will appear here when an account is activated and synced.");setEmpty("recentTrades","No trading records yet.");setEmpty("accountHistory","No account balance snapshots yet.");return;}
+  const {data:accounts,error:accountError}=await supabaseClient.from("trading_accounts").select("id,challenge_id,platform,account_status,initial_balance,current_balance,current_equity").in("challenge_id",challengeIds);
+  if(accountError)throw accountError;
+  if(!accounts?.length){setEmpty("performanceMetrics","No trading account is connected yet. Performance figures will appear after your trading account is activated and synced.");setEmpty("recentTrades","No closed trades have been synced yet.");setEmpty("accountHistory","No account balance snapshots have been recorded yet.");return;}
+  const accountIds=accounts.map(a=>a.id);
+  const {data:trades,error:tradeError}=await supabaseClient.from("trade_history").select("id,trading_account_id,symbol,trade_type,volume,profit,commission,swap,opened_at,closed_at").in("trading_account_id",accountIds).not("closed_at","is",null).order("closed_at",{ascending:false});
+  if(tradeError)throw tradeError;
+  const closed=trades||[];
+  const net=t=>Number(t.profit||0)+Number(t.commission||0)+Number(t.swap||0);
+  const total=closed.reduce((sum,t)=>sum+net(t),0),wins=closed.filter(t=>net(t)>0).length,losses=closed.filter(t=>net(t)<0).length;
+  metrics.replaceChildren();metrics.className="data-grid";
+  const values=[["Closed trades",String(closed.length)],["Winning trades",String(wins)],["Losing trades",String(losses)],["Net trading P/L",money(total)]];
+  if(closed.length){values.splice(3,0,["Win rate",((wins/closed.length)*100).toFixed(1)+"%"]);values.pop();}
+  values.forEach(([label,value])=>{const card=document.createElement("article");card.className="metric";addText(card,"small",label);const v=addText(card,"strong",value);if(label==="Net trading P/L")v.className=total>=0?"positive":"negative";metrics.appendChild(card);});
+  const recent=closed.slice(0,10);
+  if(!recent.length)setEmpty("recentTrades","No closed trades have been synced yet.");
+  else{const rows=recent.map(t=>[{text:t.symbol||"—"},{text:t.trade_type||"—"},{text:String(t.volume??"—")},{text:money(net(t)),className:net(t)>=0?"positive":"negative"},{text:formatDate(t.closed_at)}]);const el=byId("recentTrades");el.className="";el.replaceChildren(makeTable(["Symbol","Type","Volume","Net P/L","Closed"],rows));}
+  const {data:snapshots,error:snapshotError}=await supabaseClient.from("account_snapshots").select("trading_account_id,balance,equity,daily_profit_loss,total_profit_loss,recorded_at").in("trading_account_id",accountIds).order("recorded_at",{ascending:false}).limit(10);
+  if(snapshotError)throw snapshotError;
+  if(!snapshots?.length)setEmpty("accountHistory","No account balance snapshots have been recorded yet.");
+  else{const rows=snapshots.map(s=>[{text:money(s.balance)},{text:money(s.equity)},{text:money(s.daily_profit_loss),className:Number(s.daily_profit_loss)>=0?"positive":"negative"},{text:money(s.total_profit_loss),className:Number(s.total_profit_loss)>=0?"positive":"negative"},{text:formatDate(s.recorded_at)}]);const el=byId("accountHistory");el.className="";el.replaceChildren(makeTable(["Balance","Equity","Daily P/L","Total P/L","Recorded"],rows));}
+ }catch(error){setEmpty("performanceMetrics",error.message||"Trading performance could not be loaded.");setEmpty("recentTrades","Trade history is temporarily unavailable.");setEmpty("accountHistory","Account history is temporarily unavailable.");}
+}
+async function loadRewardHistory(userId){
+ try{
+  const {data:payouts,error}=await supabaseClient.from("payout_requests").select("requested_amount,approved_amount,currency,payout_status,payment_reference,requested_at,processed_at").eq("trader_id",userId).order("requested_at",{ascending:false});
+  if(error)throw error;
+  const el=byId("payoutHistory");el.replaceChildren();
+  if(!payouts?.length){setEmpty("payoutHistory","You don't have any reward or payout requests yet. Your payout history will appear here when requests are submitted.");return;}
+  el.className="";
+  const rows=payouts.map(p=>[{text:money(p.requested_amount,p.currency)},{text:p.approved_amount==null?"—":money(p.approved_amount,p.currency)},{text:p.payout_status||"—"},{text:formatDate(p.requested_at)},{text:formatDate(p.processed_at)},{text:p.payment_reference||"—"}]);
+  el.appendChild(makeTable(["Requested","Approved","Status","Requested on","Processed on","Reference"],rows));
+ }catch(error){setEmpty("payoutHistory",error.message||"Reward history could not be loaded.");}
+}
 async function loadDashboard(){
  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
  if(sessionError)throw sessionError;
@@ -54,6 +94,7 @@ async function loadDashboard(){
    list.appendChild(row);
   });
  }
+ await Promise.all([loadTradingPerformance((challenges||[]).map(c=>c.id)),loadRewardHistory(session.user.id)]);
  const {data:plans,error:plansError}=await supabaseClient.from("challenge_plans").select("account_size,price,currency,is_active").eq("is_active",true).order("account_size",{ascending:true});
  if(plansError)throw plansError;
  const planList=byId("planList");planList.replaceChildren();
