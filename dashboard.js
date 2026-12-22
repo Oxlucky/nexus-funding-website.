@@ -72,9 +72,17 @@ async function loadDashboard(){
  });
 }
 byId("logoutButton").addEventListener("click",async()=>{
- byId("logoutButton").disabled=true;
- const {error}=await supabaseClient.auth.signOut();
- if(error){message(error.message,true);byId("logoutButton").disabled=false;return;}
- window.location.replace("auth.html");
+ const button=byId("logoutButton");
+ button.disabled=true;
+ button.textContent="Logging out…";
+ try{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)throw error;
+  window.location.replace("auth.html");
+ }catch(error){
+  message(error.message||"We couldn't complete logout. Check your internet connection and try again.",true);
+  button.disabled=false;
+  button.textContent="Logout";
+ }
 });
 loadDashboard().catch(error=>{byId("accountStatus").textContent="Needs attention";message(error.message||"We couldn't load your account data. Please refresh and try again.",true);});
