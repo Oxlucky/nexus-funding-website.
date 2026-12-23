@@ -99,12 +99,156 @@ async function loadAdminOverview() {
   byId("overviewMessage").hidden = true;
 }
 
+
+function setTraderListMessage(text, isError = false) {
+  const el = byId("traderListMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+function safeDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+}
+
+async function loadTraders() {
+  const search = byId("traderSearch").value.trim();
+  const button = byId("traderSearchButton");
+  button.disabled = true;
+  byId("traderTable").hidden = true;
+  setTraderListMessage("Loading trader records…");
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_traders_v1", {
+      p_search: search
+    });
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const body = byId("traderTableBody");
+    body.replaceChildren();
+    if (!rows.length) {
+      setTraderListMessage("No traders matched your search.");
+      return;
+    }
+    rows.forEach((trader) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        trader.display_name || "Unnamed trader",
+        trader.email || "Email unavailable",
+        Number(trader.challenge_count || 0).toLocaleString(),
+        safeDate(trader.created_at)
+      ];
+      values.forEach((value) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = "#dcebe1";
+        tr.append(td);
+      });
+      const actionCell = document.createElement("td");
+      actionCell.style.padding = "12px 8px";
+      const viewButton = document.createElement("button");
+      viewButton.type = "button";
+      viewButton.textContent = "View";
+      viewButton.style.padding = "8px 12px";
+      viewButton.addEventListener("click", () => loadTraderDetail(trader.id));
+      actionCell.append(viewButton);
+      tr.append(actionCell);
+      body.append(tr);
+    });
+    byId("traderTable").hidden = false;
+    setTraderListMessage(rows.length === 100
+      ? "Showing up to 100 matching traders."
+      : rows.length + " trader record(s) found.");
+  } catch (error) {
+    console.error("Trader directory error:", error);
+    setTraderListMessage("The trader directory could not be loaded. Check the database function and permissions.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadTraderDetail(traderId) {
+  const panel = byId("traderDetail");
+  panel.hidden = false;
+  byId("traderProfileInfo").textContent = "Loading trader profile…";
+  byId("traderChallengeHistory").replaceChildren();
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_trader_detail_v1", {
+      p_trader_id: traderId
+    });
+    if (error) throw error;
+    if (!data) throw new Error("No trader profile was returned.");
+
+    const info = byId("traderProfileInfo");
+    info.replaceChildren();
+    [
+      ["Name", data.display_name || "Unnamed trader"],
+      ["Email", data.email || "Email unavailable"],
+      ["Registered", safeDate(data.created_at)]
+    ].forEach(([label, value]) => {
+      const line = document.createElement("p");
+      line.textContent = label + ": " + value;
+      info.append(line);
+    });
+
+    const history = byId("traderChallengeHistory");
+    const challenges = Array.isArray(data.challenges) ? data.challenges : [];
+    if (!challenges.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "This trader has no challenge records yet.";
+      history.append(empty);
+    } else {
+      challenges.forEach((challenge, index) => {
+        const card = document.createElement("div");
+        card.className = "breakdown-row";
+        card.style.display = "block";
+        const heading = document.createElement("strong");
+        heading.textContent = "Challenge " + (index + 1) + " · " +
+          Number(challenge.account_size || 0).toLocaleString() + " " +
+          (challenge.currency || "USD");
+        const detail = document.createElement("div");
+        detail.style.color = "#b7c4bc";
+        detail.style.marginTop = "5px";
+        detail.textContent =
+          "Status: " + (challenge.challenge_status || "—") +
+          " · Payment: " + (challenge.payment_status || "—") +
+          " · Price: " + Number(challenge.purchase_price || 0).toLocaleString() +
+          " " + (challenge.currency || "USD") +
+          " · Purchased: " + safeDate(challenge.purchased_at);
+        card.append(heading, detail);
+        history.append(card);
+      });
+    }
+  } catch (error) {
+    console.error("Trader profile error:", error);
+    byId("traderProfileInfo").textContent =
+      "Could not load this trader's profile. Please try again.";
+  }
+}
+
+byId("traderSearchButton").addEventListener("click", loadTraders);
+byId("traderSearch").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    loadTraders();
+  }
+});
+byId("closeTraderDetail").addEventListener("click", () => {
+  byId("traderDetail").hidden = true;
+});
+
 function showAdmin(role, user) {
   loginPanel.hidden = true;
   adminPanel.hidden = false;
   byId("adminEmail").textContent = user.email || "Authenticated administrator";
   byId("adminRole").textContent = role;
   loadAdminOverview();
+  loadTraders();
 }
 
 async function verifyAdmin() {
