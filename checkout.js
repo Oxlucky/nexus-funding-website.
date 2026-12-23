@@ -1,4 +1,4 @@
-const SUPABASE_URL="https://envtjllyrktyuhqazqmo.supabase.co";
+const SUPABASE_URL="https://envtjlryrktyuhqazqmo.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_WUPyeknbVARFOtlrql4TMA_mMaGmlMU";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const checkoutStyle=document.createElement("style");
