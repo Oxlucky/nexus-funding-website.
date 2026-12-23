@@ -587,6 +587,57 @@ byId("riskSearch").addEventListener("keydown", (event) => {
   }
 });
 
+
+function setAuditLogsMessage(text, isError = false) {
+  const el = byId("auditLogsMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadAuditLogs() {
+  const table = byId("auditLogsTable");
+  const body = byId("auditLogsTableBody");
+  table.hidden = true;
+  body.replaceChildren();
+  setAuditLogsMessage("Loading audit records…");
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_audit_logs_v1");
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    if (!rows.length) {
+      setAuditLogsMessage("No administrator actions have been recorded yet.");
+      return;
+    }
+    rows.forEach((log) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        log.admin_user_id || "—",
+        log.action || "—",
+        log.entity_type || "—",
+        log.entity_id || "—",
+        log.details == null ? "—" : JSON.stringify(log.details),
+        safeDate(log.created_at)
+      ];
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = index === 1 ? "#20b86a" : "#dcebe1";
+        td.style.overflowWrap = "anywhere";
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+    table.hidden = false;
+    setAuditLogsMessage(rows.length + " audit record(s) found.");
+  } catch (error) {
+    console.error("Audit logs error:", error);
+    setAuditLogsMessage("Audit logs could not be loaded. Check the database function and permissions.", true);
+  }
+}
+
 function showAdmin(role, user) {
   loginPanel.hidden = true;
   adminPanel.hidden = false;
@@ -598,6 +649,7 @@ function showAdmin(role, user) {
   loadPayments();
   loadPayouts();
   loadRiskMonitoring();
+  loadAuditLogs();
 }
 
 async function verifyAdmin() {
