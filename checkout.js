@@ -37,10 +37,10 @@ if(grid){
   panel.classList.add("open");statusBox.hidden=true;form.reset();
   panel.scrollIntoView({behavior:"smooth",block:"center"});
  }
- async function pollPayment(checkoutRequestId){
+ async function pollPayment(paymentId){
   for(let attempt=0;attempt<24;attempt++){
    await new Promise(resolve=>setTimeout(resolve,4000));
-   const {data,error}=await supabaseClient.from("payments").select("payment_status,challenge_id").eq("checkout_request_id",checkoutRequestId).maybeSingle();
+   const {data,error}=await supabaseClient.from("payments").select("payment_status,challenge_id").eq("id",paymentId).maybeSingle();
    if(error)throw error;
    if(data?.payment_status==="successful"){
     showStatus("Payment confirmed. Your challenge is being activated. Opening your trader dashboard…");
@@ -74,11 +74,11 @@ if(grid){
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(result.error||result.message||"The M-Pesa request could not be started. Please try again.");
-   const checkoutRequestId=result.checkoutRequestId||result.checkout_request_id;
-   if(!checkoutRequestId)throw new Error("The STK request was sent, but the checkout reference was not returned. Do not submit again; check your dashboard or contact support.");
+   const paymentId=result.payment_id;
+   if(!paymentId)throw new Error("The STK request was sent, but the payment reference was not returned. Do not submit again; check your dashboard or contact support.");
    showStatus("M-Pesa request sent. Check your phone and enter your M-Pesa PIN to approve the sandbox payment. We are waiting for confirmation…");
    submit.textContent="Waiting for payment…";
-   await pollPayment(checkoutRequestId);
+   await pollPayment(paymentId);
   }catch(error){
    showStatus(error.message||"We could not start the M-Pesa request. Please try again.",true);
   }finally{
