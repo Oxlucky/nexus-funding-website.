@@ -64,7 +64,7 @@ form.addEventListener("submit",async event=>{
    const {error}=await client.auth.signInWithPassword({email,password});
    if(error)throw error;
    showMessage("Login successful. Opening your trader dashboard…");
-   window.location.assign("dashboard.html");
+   window.location.assign(getSafeReturnTo());
   }
  }catch(error){showMessage(error.message||"We could not complete that request. Please try again.",true);}
  finally{submitButton.disabled=false;submitButton.textContent=originalButtonText;}
