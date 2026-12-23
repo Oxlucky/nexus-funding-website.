@@ -393,6 +393,85 @@ byId("paymentSearch").addEventListener("keydown", (event) => {
 byId("paymentStatusFilter").addEventListener("change", loadPayments);
 
 
+
+function setPayoutListMessage(text, isError = false) {
+  const el = byId("payoutListMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadPayouts() {
+  const search = byId("payoutSearch").value.trim();
+  const status = byId("payoutStatusFilter").value;
+  const button = byId("payoutSearchButton");
+  button.disabled = true;
+  byId("payoutTable").hidden = true;
+  setPayoutListMessage("Loading payout requests…");
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_payouts_v1", {
+      p_search: search,
+      p_status: status
+    });
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const body = byId("payoutTableBody");
+    body.replaceChildren();
+    if (!rows.length) {
+      setPayoutListMessage("No payout requests matched your search.");
+      return;
+    }
+    rows.forEach((payout) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        (payout.display_name || "Unnamed trader") + " · " + (payout.email || "Email unavailable"),
+        payout.account_size == null ? "—" : Number(payout.account_size).toLocaleString() + " USD",
+        Number(payout.requested_amount || 0).toLocaleString() + " " + (payout.currency || "USD"),
+        payout.approved_amount == null ? "—" : Number(payout.approved_amount).toLocaleString() + " " + (payout.currency || "USD"),
+        payout.payout_status || "—",
+        payout.payment_reference || "—",
+        safeDate(payout.requested_at),
+        safeDate(payout.processed_at)
+      ];
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = (index === 1 || index === 2 || index === 3) ? "#20b86a" : "#dcebe1";
+        if (index === 4) {
+          td.style.color = "#ffffff";
+          td.style.fontWeight = "700";
+        }
+        if (index === 5) {
+          td.style.maxWidth = "190px";
+          td.style.overflowWrap = "anywhere";
+        }
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+    byId("payoutTable").hidden = false;
+    setPayoutListMessage(rows.length === 200
+      ? "Showing up to 200 matching payout requests."
+      : rows.length + " payout request(s) found.");
+  } catch (error) {
+    console.error("Payout register error:", error);
+    setPayoutListMessage("The payout register could not be loaded. Check the database function and permissions.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("payoutSearchButton").addEventListener("click", loadPayouts);
+byId("payoutSearch").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    loadPayouts();
+  }
+});
+byId("payoutStatusFilter").addEventListener("change", loadPayouts);
+
 function showAdmin(role, user) {
   loginPanel.hidden = true;
   adminPanel.hidden = false;
@@ -402,6 +481,7 @@ function showAdmin(role, user) {
   loadTraders();
   loadChallenges();
   loadPayments();
+  loadPayouts();
 }
 
 async function verifyAdmin() {
