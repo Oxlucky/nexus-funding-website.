@@ -65,7 +65,7 @@ function renderBreakdown(containerId, rows, amountFields = []) {
       }
     });
     detail.textContent = parts.join(" · ");
-    detail.style.color = "#16834a";
+    detail.style.color = "#20b86a";
     line.append(label, detail);
     container.append(line);
   });
