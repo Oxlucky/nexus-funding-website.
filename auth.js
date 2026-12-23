@@ -7,6 +7,9 @@ const submitButton=document.getElementById("submitButton"),message=document.getE
 const passwordInput=document.getElementById("password");
 const confirmPasswordField=document.getElementById("confirmPasswordField"),confirmPasswordInput=document.getElementById("confirmPassword");
 let mode="login";
+const authParams=new URLSearchParams(window.location.search);
+const requestedReturn=authParams.get("return_to");
+function getSafeReturnTo(){if(!requestedReturn||requestedReturn.startsWith("/")||requestedReturn.includes("://")||requestedReturn.startsWith("//"))return "dashboard.html";return requestedReturn;}
 function showMessage(text,error=false){message.textContent=text;message.classList.toggle("error",error);message.style.display="block";}
 function setMode(next){
  mode=next;message.style.display="none";
@@ -52,9 +55,9 @@ form.addEventListener("submit",async event=>{
    form.reset();setMode("login");
    showMessage("Your password has been updated. You can now log in with your new password.");
   }else if(mode==="signup"){
-   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName.value.trim()},emailRedirectTo:window.location.origin+"/auth.html"}});
+   const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:fullName.value.trim()},emailRedirectTo:window.location.origin+"/auth.html?return_to="+encodeURIComponent(getSafeReturnTo())}});
    if(error)throw error;
-   if(data.session){showMessage("Your account has been created. Opening your trader dashboard…");window.location.assign("dashboard.html");}
+   if(data.session){showMessage("Your account has been created. Opening your trader dashboard…");window.location.assign(getSafeReturnTo());}
    else showMessage("Registration received. Check your email for a verification link, then return here to log in.");
    form.reset();
   }else{
