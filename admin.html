@@ -51,8 +51,37 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
   </div>
 </section>
 
+
+<section class="overview" aria-labelledby="traderTitle">
+  <div class="eyebrow">TRADER DIRECTORY</div>
+  <h2 id="traderTitle" style="font:700 20px var(--display);margin:7px 0 8px">Trader management</h2>
+  <p class="sub">Search registered traders and inspect their individual challenge history.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+    <input id="traderSearch" type="search" placeholder="Search trader name or email" aria-label="Search trader name or email" style="flex:1;min-width:210px">
+    <button id="traderSearchButton" type="button">Search traders</button>
+  </div>
+  <div id="traderListMessage" class="notice" aria-live="polite">Loading trader directory…</div>
+  <div style="overflow-x:auto">
+    <table id="traderTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Trader</th><th style="padding:12px 8px">Email</th><th style="padding:12px 8px">Challenges</th><th style="padding:12px 8px">Joined</th><th style="padding:12px 8px"> </th>
+      </tr></thead>
+      <tbody id="traderTableBody"></tbody>
+    </table>
+  </div>
+  <article id="traderDetail" class="tile" hidden style="margin-top:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0">Trader profile</h2>
+      <button id="closeTraderDetail" class="logout" type="button">Close profile</button>
+    </div>
+    <div id="traderProfileInfo" style="margin:14px 0;color:var(--muted);font-size:12px"></div>
+    <h2 style="margin-top:20px">Challenge history</h2>
+    <div id="traderChallengeHistory" class="breakdown-list"></div>
+  </article>
+</section>
+
 <div class="grid">
-<article class="tile"><h2>Trader management</h2><p>Trader records, profiles and challenge histories.</p></article>
+<article class="tile"><h2>Trader management</h2><p>Use the searchable trader directory above to view profiles and challenge histories.</p></article>
 <article class="tile"><h2>Challenge management</h2><p>Review challenge status and eligibility.</p></article>
 <article class="tile"><h2>Payments</h2><p>Review payment records and verification status.</p></article>
 <article class="tile"><h2>Risk monitoring</h2><p>Review trading performance and rule events.</p></article>
