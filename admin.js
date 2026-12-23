@@ -243,6 +243,76 @@ byId("closeTraderDetail").addEventListener("click", () => {
   byId("traderDetail").hidden = true;
 });
 
+
+function setChallengeListMessage(text, isError = false) {
+  const el = byId("challengeListMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadChallenges() {
+  const search = byId("challengeSearch").value.trim();
+  const status = byId("challengeStatusFilter").value;
+  const button = byId("challengeSearchButton");
+  button.disabled = true;
+  byId("challengeTable").hidden = true;
+  setChallengeListMessage("Loading challenge records…");
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_challenges_v1", {
+      p_search: search,
+      p_status: status
+    });
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const body = byId("challengeTableBody");
+    body.replaceChildren();
+    if (!rows.length) {
+      setChallengeListMessage("No challenge records matched your search.");
+      return;
+    }
+    rows.forEach((challenge) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        (challenge.display_name || "Unnamed trader") + " · " + (challenge.email || "Email unavailable"),
+        Number(challenge.account_size || 0).toLocaleString() + " " + (challenge.currency || "USD"),
+        Number(challenge.purchase_price || 0).toLocaleString() + " " + (challenge.currency || "USD"),
+        challenge.challenge_status || "—",
+        challenge.payment_status || "—",
+        safeDate(challenge.purchased_at),
+        safeDate(challenge.activated_at)
+      ];
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = (index === 3 || index === 4) ? "#20b86a" : "#dcebe1";
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+    byId("challengeTable").hidden = false;
+    setChallengeListMessage(rows.length === 200
+      ? "Showing up to 200 matching challenge records."
+      : rows.length + " challenge record(s) found.");
+  } catch (error) {
+    console.error("Challenge register error:", error);
+    setChallengeListMessage("The challenge register could not be loaded. Check the database function and permissions.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("challengeSearchButton").addEventListener("click", loadChallenges);
+byId("challengeSearch").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    loadChallenges();
+  }
+});
+byId("challengeStatusFilter").addEventListener("change", loadChallenges);
+
 function showAdmin(role, user) {
   loginPanel.hidden = true;
   adminPanel.hidden = false;
@@ -250,6 +320,7 @@ function showAdmin(role, user) {
   byId("adminRole").textContent = role;
   loadAdminOverview();
   loadTraders();
+  loadChallenges();
 }
 
 async function verifyAdmin() {
