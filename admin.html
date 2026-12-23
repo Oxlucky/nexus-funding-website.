@@ -135,6 +135,35 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
   </div>
 </section>
 
+
+<section class="overview" aria-labelledby="payoutManagementTitle">
+  <div class="eyebrow">PAYOUT REGISTER</div>
+  <h2 id="payoutManagementTitle" style="font:700 20px var(--display);margin:7px 0 8px">Payout management</h2>
+  <p class="sub">Search payout requests by trader, email or payment reference. This register is read-only.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+    <input id="payoutSearch" type="search" placeholder="Search trader, email or reference" aria-label="Search payouts" style="flex:1;min-width:210px">
+    <select id="payoutStatusFilter" aria-label="Filter payout status" style="padding:13px 14px;background:#07130f;border:1px solid #345340;border-radius:5px;color:white;font:13px var(--font);min-width:145px">
+      <option value="all">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="under_review">Under review</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+      <option value="processing">Processing</option>
+      <option value="paid">Paid</option>
+    </select>
+    <button id="payoutSearchButton" type="button">Search payouts</button>
+  </div>
+  <div id="payoutListMessage" class="notice" aria-live="polite">Loading payout requests…</div>
+  <div style="overflow-x:auto">
+    <table id="payoutTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:1050px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Trader</th><th style="padding:12px 8px">Account size</th><th style="padding:12px 8px">Requested</th><th style="padding:12px 8px">Approved</th><th style="padding:12px 8px">Status</th><th style="padding:12px 8px">Payment reference</th><th style="padding:12px 8px">Requested date</th><th style="padding:12px 8px">Processed date</th>
+      </tr></thead>
+      <tbody id="payoutTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
 <div class="grid">
 <article class="tile"><h2>Trader management</h2><p>Use the searchable trader directory above to view profiles and challenge histories.</p></article>
 <article class="tile"><h2>Challenge management</h2><p>Review challenge status and eligibility.</p></article>
