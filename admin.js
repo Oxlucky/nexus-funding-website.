@@ -288,7 +288,10 @@ async function loadChallenges() {
         td.textContent = value;
         td.style.padding = "12px 8px";
         td.style.color = (index === 1 || index === 3 || index === 5 || index === 6) ? "#20b86a" : "#dcebe1";
-        if (index === 4) td.style.fontWeight = "700";
+        if (index === 2 || index === 4) {
+          td.style.color = "#ffffff";
+          td.style.fontWeight = "700";
+        }
         tr.append(td);
       });
       body.append(tr);
