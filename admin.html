@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07130f">
+<title>Admin Portal | NEXUS FUNDING</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07130f;--panel:#0d1d17;--panel2:#10251c;--green:#159957;--mint:#20b86a;--white:#fff;--muted:#b7c4bc;--line:rgba(210,238,222,.13);--font:'DM Sans',sans-serif;--display:'Manrope',sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#143624 0%,var(--bg) 58%);color:var(--white);font-family:var(--font);line-height:1.6}
+header{border-bottom:1px solid var(--line);background:#091710}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;color:white;text-decoration:none}.brand img{width:43px;height:43px;object-fit:contain}.brand strong{font:800 14px var(--display);letter-spacing:1.2px}.brand strong span{color:var(--mint)}.brand small{display:block;color:#91a79a;font-size:8px;letter-spacing:2px}
+main{padding:48px 0 70px}.eyebrow{color:var(--mint);font-size:10px;font-weight:700;letter-spacing:2px}h1{font:800 clamp(27px,4vw,38px)/1.2 var(--display);letter-spacing:-1px;margin:10px 0}.sub{color:var(--muted);font-size:13px;margin:0 0 24px}
+.panel{width:min(470px,100%);margin:24px auto;padding:30px;background:linear-gradient(145deg,#10251c,#0b1913);border:1px solid #31533e;border-radius:10px;box-shadow:0 24px 80px #0004}
+label{display:block;font-size:11px;color:#d7e5dc;margin:15px 0 7px}input{width:100%;padding:13px 14px;background:#07130f;border:1px solid #345340;border-radius:5px;color:white;font:13px var(--font);outline:none}input:focus{border-color:var(--mint)}
+button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700 12px var(--font);padding:13px 16px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.submit{width:100%;margin-top:22px}.logout{border:1px solid #47715a;background:transparent;color:white;padding:10px 14px}
+.message{margin:16px 0;padding:12px;border:1px solid #286342;border-radius:6px;background:#102a1d;color:#d8f7e5;font-size:12px}.message.error{border-color:#813a32;background:#301614;color:#ffd9d4}
+[hidden]{display:none!important}.admin-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}.identity{color:var(--muted);font-size:12px}.role{display:inline-block;margin-top:8px;padding:5px 10px;border:1px solid #286342;border-radius:20px;color:#baf2d0;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile{padding:20px;background:linear-gradient(145deg,#10251c,#0b1913);border:1px solid var(--line);border-radius:8px}.tile h2{font:700 15px var(--display);margin:0 0 8px}.tile p{font-size:11px;color:var(--muted);margin:0;line-height:1.7}.notice{margin-top:20px;padding:16px;border:1px solid #355342;border-radius:8px;background:#0b1913;color:var(--muted);font-size:12px;line-height:1.7}.foot{margin-top:30px;color:#73877a;font-size:10px}
+@media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.admin-head{align-items:flex-start;flex-direction:column}.panel{padding:23px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.top{min-height:68px}.brand strong{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html"><img src="assets/nexus-funding-logo.webp" alt="NEXUS FUNDING"><strong>NEXUS <span>FUNDING</span><small>ADMINISTRATOR PORTAL</small></strong></a><a href="index.html" style="color:#c6d8cc;text-decoration:none;font-size:12px">Back to website</a></div></header>
+<main class="wrap">
+<section id="loginPanel" class="panel" hidden>
+<div class="eyebrow">RESTRICTED ACCESS</div><h1>Administrator login.</h1><p class="sub">Sign in with your registered NEXUS FUNDING account. Only active administrators can enter this portal.</p>
+<form id="adminLoginForm">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required placeholder="you@example.com">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button class="submit" id="loginButton" type="submit">Access admin portal</button>
+</form>
+</section>
+<section id="adminPanel" hidden>
+<div class="admin-head"><div><div class="eyebrow">NEXUS FUNDING · CONTROL CENTRE</div><h1>Administrator dashboard.</h1><div class="identity" id="adminEmail"></div><span class="role" id="adminRole"></span></div><button class="logout" id="logoutButton" type="button">Log out</button></div>
+<div class="grid">
+<article class="tile"><h2>Trader management</h2><p>Trader records, profiles and challenge histories.</p></article>
+<article class="tile"><h2>Challenge management</h2><p>Review challenge status and eligibility.</p></article>
+<article class="tile"><h2>Payments</h2><p>Review payment records and verification status.</p></article>
+<article class="tile"><h2>Risk monitoring</h2><p>Review trading performance and rule events.</p></article>
+<article class="tile"><h2>Rewards & payouts</h2><p>Review payout requests and processing records.</p></article>
+<article class="tile"><h2>Audit logs</h2><p>Track administrator actions and important changes.</p></article>
+</div>
+<div class="notice"><strong>Initial setup:</strong> Secure administrator sign-in is connected. The management sections are currently interface placeholders; their data and actions will be connected through restricted server-side functions in the next build steps. No payments, challenge status changes or payouts can be performed from this page yet.</div>
+<p class="foot">NEXUS FUNDING · Internal administrator access</p>
+</section>
+<div id="message" class="message" role="status" aria-live="polite" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin.js"></script>
+</body>
+</html>
