@@ -475,6 +475,118 @@ byId("payoutSearch").addEventListener("keydown", (event) => {
 });
 byId("payoutStatusFilter").addEventListener("change", loadPayouts);
 
+
+function setRiskListMessage(text, isError = false) {
+  const el = byId("riskListMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadRiskMonitoring() {
+  const search = byId("riskSearch").value.trim();
+  const button = byId("riskSearchButton");
+  button.disabled = true;
+  byId("riskTable").hidden = true;
+  byId("riskDetailsList").replaceChildren();
+  setRiskListMessage("Loading risk records…");
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_risk_monitoring_v1", {
+      p_search: search
+    });
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const body = byId("riskTableBody");
+    body.replaceChildren();
+    if (!rows.length) {
+      setRiskListMessage("No trading accounts matched your search.");
+      return;
+    }
+    rows.forEach((account) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        (account.display_name || "Unnamed trader") + " · " + (account.email || "Email unavailable"),
+        account.external_account_id || "Not assigned",
+        account.account_status || "—",
+        account.current_balance == null ? "—" : Number(account.current_balance).toLocaleString(),
+        account.current_equity == null ? "—" : Number(account.current_equity).toLocaleString(),
+        account.daily_profit_loss == null ? "—" : Number(account.daily_profit_loss).toLocaleString(),
+        account.daily_loss_limit_used_pct == null ? "—" : Number(account.daily_loss_limit_used_pct).toFixed(2) + "%",
+        account.max_loss_limit_used_pct == null ? "—" : Number(account.max_loss_limit_used_pct).toFixed(2) + "%",
+        Number(account.total_trades || 0).toLocaleString(),
+        Number(account.net_trading_result || 0).toLocaleString(),
+        Number(account.rule_event_count || 0).toLocaleString(),
+        safeDate(account.last_sync_at)
+      ];
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = (index === 3 || index === 4 || index === 5 || index === 9) ? "#20b86a" : "#dcebe1";
+        if (index === 2 || index === 10) {
+          td.style.color = "#ffffff";
+          td.style.fontWeight = "700";
+        }
+        tr.append(td);
+      });
+      body.append(tr);
+
+      const detail = document.createElement("article");
+      detail.className = "tile";
+      detail.style.marginTop = "12px";
+      const heading = document.createElement("h2");
+      heading.textContent = (account.display_name || "Unnamed trader") + " — Risk details";
+      const summary = document.createElement("p");
+      summary.textContent =
+        "Platform: " + (account.platform || "—") +
+        " · Broker: " + (account.broker || "—") +
+        " · Daily loss limit: " + (account.daily_loss_limit == null ? "Not configured" : account.daily_loss_limit + "%") +
+        " · Maximum loss limit: " + (account.max_loss_limit == null ? "Not configured" : account.max_loss_limit + "%") +
+        " · Snapshot: " + safeDate(account.snapshot_recorded_at);
+      const eventsTitle = document.createElement("p");
+      eventsTitle.style.fontWeight = "700";
+      eventsTitle.textContent = "Recent rule events";
+      const events = document.createElement("div");
+      events.className = "breakdown-list";
+      const recent = Array.isArray(account.recent_events) ? account.recent_events : [];
+      if (!recent.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "No recorded rule events.";
+        events.append(empty);
+      } else {
+        recent.forEach((event) => {
+          const item = document.createElement("p");
+          item.textContent = (event.rule_type || "Rule event") + " · " +
+            (event.event_status || "—") + " · " +
+            (event.description || "No description") + " · " +
+            safeDate(event.recorded_at);
+          events.append(item);
+        });
+      }
+      detail.append(heading, summary, eventsTitle, events);
+      byId("riskDetailsList").append(detail);
+    });
+    byId("riskTable").hidden = false;
+    setRiskListMessage(rows.length === 200
+      ? "Showing up to 200 trading accounts."
+      : rows.length + " trading account(s) found.");
+  } catch (error) {
+    console.error("Risk monitoring error:", error);
+    setRiskListMessage("Risk monitoring could not be loaded. Check the database function and permissions.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("riskSearchButton").addEventListener("click", loadRiskMonitoring);
+byId("riskSearch").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    loadRiskMonitoring();
+  }
+});
+
 function showAdmin(role, user) {
   loginPanel.hidden = true;
   adminPanel.hidden = false;
@@ -485,6 +597,7 @@ function showAdmin(role, user) {
   loadChallenges();
   loadPayments();
   loadPayouts();
+  loadRiskMonitoring();
 }
 
 async function verifyAdmin() {
