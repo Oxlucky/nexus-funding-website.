@@ -108,6 +108,33 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
   </div>
 </section>
 
+
+<section class="overview" aria-labelledby="paymentManagementTitle">
+  <div class="eyebrow">PAYMENT REGISTER</div>
+  <h2 id="paymentManagementTitle" style="font:700 20px var(--display);margin:7px 0 8px">Payments management</h2>
+  <p class="sub">Search payment records by trader, email or provider reference. This register is read-only.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+    <input id="paymentSearch" type="search" placeholder="Search trader, email or reference" aria-label="Search payments" style="flex:1;min-width:210px">
+    <select id="paymentStatusFilter" aria-label="Filter payment status" style="padding:13px 14px;background:#07130f;border:1px solid #345340;border-radius:5px;color:white;font:13px var(--font);min-width:145px">
+      <option value="all">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="successful">Successful</option>
+      <option value="failed">Failed</option>
+      <option value="refunded">Refunded</option>
+    </select>
+    <button id="paymentSearchButton" type="button">Search payments</button>
+  </div>
+  <div id="paymentListMessage" class="notice" aria-live="polite">Loading payment records…</div>
+  <div style="overflow-x:auto">
+    <table id="paymentTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:900px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Trader</th><th style="padding:12px 8px">Account size</th><th style="padding:12px 8px">Amount</th><th style="padding:12px 8px">Provider</th><th style="padding:12px 8px">Reference</th><th style="padding:12px 8px">Payment status</th><th style="padding:12px 8px">Paid</th><th style="padding:12px 8px">Created</th>
+      </tr></thead>
+      <tbody id="paymentTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
 <div class="grid">
 <article class="tile"><h2>Trader management</h2><p>Use the searchable trader directory above to view profiles and challenge histories.</p></article>
 <article class="tile"><h2>Challenge management</h2><p>Review challenge status and eligibility.</p></article>
