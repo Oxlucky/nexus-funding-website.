@@ -314,6 +314,85 @@ byId("challengeSearch").addEventListener("keydown", (event) => {
 });
 byId("challengeStatusFilter").addEventListener("change", loadChallenges);
 
+function setPaymentListMessage(text, isError = false) {
+  const el = byId("paymentListMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadPayments() {
+  const search = byId("paymentSearch").value.trim();
+  const status = byId("paymentStatusFilter").value;
+  const button = byId("paymentSearchButton");
+  button.disabled = true;
+  byId("paymentTable").hidden = true;
+  setPaymentListMessage("Loading payment records…");
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_payments_v1", {
+      p_search: search,
+      p_status: status
+    });
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const body = byId("paymentTableBody");
+    body.replaceChildren();
+    if (!rows.length) {
+      setPaymentListMessage("No payment records matched your search.");
+      return;
+    }
+    rows.forEach((payment) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        (payment.display_name || "Unnamed trader") + " · " + (payment.email || "Email unavailable"),
+        payment.account_size == null ? "—" : Number(payment.account_size).toLocaleString() + " USD",
+        Number(payment.amount || 0).toLocaleString() + " " + (payment.currency || "USD"),
+        payment.payment_provider || "—",
+        payment.provider_reference || "—",
+        payment.payment_status || "—",
+        safeDate(payment.paid_at),
+        safeDate(payment.created_at)
+      ];
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = (index === 1 || index === 2) ? "#20b86a" : "#dcebe1";
+        if (index === 5) {
+          td.style.color = "#ffffff";
+          td.style.fontWeight = "700";
+        }
+        if (index === 4) {
+          td.style.maxWidth = "190px";
+          td.style.overflowWrap = "anywhere";
+        }
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+    byId("paymentTable").hidden = false;
+    setPaymentListMessage(rows.length === 200
+      ? "Showing up to 200 matching payment records."
+      : rows.length + " payment record(s) found.");
+  } catch (error) {
+    console.error("Payment register error:", error);
+    setPaymentListMessage("The payment register could not be loaded. Check the database function and permissions.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("paymentSearchButton").addEventListener("click", loadPayments);
+byId("paymentSearch").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    loadPayments();
+  }
+});
+byId("paymentStatusFilter").addEventListener("change", loadPayments);
+
+
 function showAdmin(role, user) {
   loginPanel.hidden = true;
   adminPanel.hidden = false;
@@ -322,6 +401,7 @@ function showAdmin(role, user) {
   loadAdminOverview();
   loadTraders();
   loadChallenges();
+  loadPayments();
 }
 
 async function verifyAdmin() {
