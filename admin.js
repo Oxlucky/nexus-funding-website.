@@ -251,6 +251,25 @@ function setChallengeListMessage(text, isError = false) {
   el.hidden = false;
 }
 
+async function activateChallenge(challengeId, actionButton) {
+  if (!challengeId || !window.confirm("Activate this paid pending challenge? This will start the challenge and record the administrator action.")) return;
+  actionButton.disabled = true;
+  actionButton.textContent = "Activating…";
+  try {
+    const { error } = await supabaseClient.rpc("nexus_admin_activate_challenge_v1", {
+      p_challenge_id: challengeId
+    });
+    if (error) throw error;
+    setChallengeListMessage("Challenge activated successfully.");
+    await Promise.all([loadChallenges(), loadAdminOverview(), loadAuditLogs()]);
+  } catch (error) {
+    console.error("Challenge activation error:", error);
+    setChallengeListMessage(error.message || "Challenge activation failed. No change was confirmed.", true);
+    actionButton.disabled = false;
+    actionButton.textContent = "Activate";
+  }
+}
+
 async function loadChallenges() {
   const search = byId("challengeSearch").value.trim();
   const status = byId("challengeStatusFilter").value;
@@ -294,6 +313,21 @@ async function loadChallenges() {
         }
         tr.append(td);
       });
+      const actionCell = document.createElement("td");
+      actionCell.style.padding = "12px 8px";
+      if (challenge.challenge_status === "pending" && challenge.payment_status === "successful" && challenge.id) {
+        const activateButton = document.createElement("button");
+        activateButton.type = "button";
+        activateButton.textContent = "Activate";
+        activateButton.addEventListener("click", () => activateChallenge(challenge.id, activateButton));
+        actionCell.append(activateButton);
+      } else {
+        const unavailable = document.createElement("span");
+        unavailable.textContent = "—";
+        unavailable.style.color = "#91a79a";
+        actionCell.append(unavailable);
+      }
+      tr.append(actionCell);
       body.append(tr);
     });
     byId("challengeTable").hidden = false;
