@@ -358,8 +358,8 @@ async function loadPayments() {
         const td = document.createElement("td");
         td.textContent = value;
         td.style.padding = "12px 8px";
-        td.style.color = (index === 1 || index === 2) ? "#20b86a" : "#dcebe1";
-        if (index === 5) {
+        td.style.color = (index === 1) ? "#20b86a" : "#dcebe1";
+        if (index === 2 || index === 5) {
           td.style.color = "#ffffff";
           td.style.fontWeight = "700";
         }
