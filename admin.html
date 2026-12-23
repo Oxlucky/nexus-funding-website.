@@ -84,7 +84,7 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
 <section class="overview" aria-labelledby="challengeManagementTitle">
   <div class="eyebrow">CHALLENGE REGISTER</div>
   <h2 id="challengeManagementTitle" style="font:700 20px var(--display);margin:7px 0 8px">Challenge management</h2>
-  <p class="sub">Search challenge records and filter by challenge status. This register is read-only.</p>
+  <p class="sub">Search challenge records, filter by status, and activate eligible paid pending challenges.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
     <input id="challengeSearch" type="search" placeholder="Search trader name or email" aria-label="Search challenge trader" style="flex:1;min-width:210px">
     <select id="challengeStatusFilter" aria-label="Filter challenge status" style="padding:13px 14px;background:#07130f;border:1px solid #345340;border-radius:5px;color:white;font:13px var(--font);min-width:145px">
@@ -101,7 +101,7 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
   <div style="overflow-x:auto">
     <table id="challengeTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:760px">
       <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
-        <th style="padding:12px 8px">Trader</th><th style="padding:12px 8px">Account size</th><th style="padding:12px 8px">Price</th><th style="padding:12px 8px">Challenge status</th><th style="padding:12px 8px">Payment</th><th style="padding:12px 8px">Purchased</th><th style="padding:12px 8px">Activated</th>
+        <th style="padding:12px 8px">Trader</th><th style="padding:12px 8px">Account size</th><th style="padding:12px 8px">Price</th><th style="padding:12px 8px">Challenge status</th><th style="padding:12px 8px">Payment</th><th style="padding:12px 8px">Purchased</th><th style="padding:12px 8px">Activated</th><th style="padding:12px 8px">Action</th>
       </tr></thead>
       <tbody id="challengeTableBody"></tbody>
     </table>
