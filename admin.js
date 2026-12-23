@@ -287,7 +287,7 @@ async function loadChallenges() {
         const td = document.createElement("td");
         td.textContent = value;
         td.style.padding = "12px 8px";
-        td.style.color = (index === 3 || index === 4) ? "#20b86a" : "#dcebe1";
+        td.style.color = (index === 1 || index === 3 || index === 4) ? "#20b86a" : "#dcebe1";
         tr.append(td);
       });
       body.append(tr);
