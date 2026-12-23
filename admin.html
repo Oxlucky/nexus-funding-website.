@@ -185,6 +185,22 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
   <div id="riskDetailsList" class="breakdown-list" style="margin-top:14px"></div>
 </section>
 
+
+<section class="overview" aria-labelledby="auditLogsTitle">
+  <div class="eyebrow">ADMIN AUDIT LOGS</div>
+  <h2 id="auditLogsTitle" style="font:700 20px var(--display);margin:7px 0 8px">Administrator activity history</h2>
+  <p class="sub">Review recorded administrator actions and important changes. This register is read-only.</p>
+  <div id="auditLogsMessage" class="notice" aria-live="polite">Loading audit records…</div>
+  <div style="overflow-x:auto">
+    <table id="auditLogsTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:850px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Administrator ID</th><th style="padding:12px 8px">Action</th><th style="padding:12px 8px">Entity type</th><th style="padding:12px 8px">Entity ID</th><th style="padding:12px 8px">Details</th><th style="padding:12px 8px">Date</th>
+      </tr></thead>
+      <tbody id="auditLogsTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
 <div class="grid">
 <article class="tile"><h2>Trader management</h2><p>Use the searchable trader directory above to view profiles and challenge histories.</p></article>
 <article class="tile"><h2>Challenge management</h2><p>Review challenge status and eligibility.</p></article>
