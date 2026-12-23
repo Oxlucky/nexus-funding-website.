@@ -315,11 +315,12 @@ async function loadChallenges() {
       });
       const actionCell = document.createElement("td");
       actionCell.style.padding = "12px 8px";
-      if (challenge.challenge_status === "pending" && challenge.payment_status === "successful" && challenge.id) {
+      const challengeId = challenge.id || challenge.challenge_id;
+      if (challenge.challenge_status === "pending" && challenge.payment_status === "successful" && challengeId) {
         const activateButton = document.createElement("button");
         activateButton.type = "button";
         activateButton.textContent = "Activate";
-        activateButton.addEventListener("click", () => activateChallenge(challenge.id, activateButton));
+        activateButton.addEventListener("click", () => activateChallenge(challengeId, activateButton));
         actionCell.append(activateButton);
       } else {
         const unavailable = document.createElement("span");
