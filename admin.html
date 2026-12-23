@@ -164,6 +164,27 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
   </div>
 </section>
 
+
+<section class="overview" aria-labelledby="riskManagementTitle">
+  <div class="eyebrow">RISK MONITORING</div>
+  <h2 id="riskManagementTitle" style="font:700 20px var(--display);margin:7px 0 8px">Trading risk monitoring</h2>
+  <p class="sub">Review account equity, loss-limit usage, trading results and recorded rule events. This view is read-only.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+    <input id="riskSearch" type="search" placeholder="Search trader, email or trading account" aria-label="Search risk records" style="flex:1;min-width:210px">
+    <button id="riskSearchButton" type="button">Search risk records</button>
+  </div>
+  <div id="riskListMessage" class="notice" aria-live="polite">Loading risk records…</div>
+  <div style="overflow-x:auto">
+    <table id="riskTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:1200px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Trader</th><th style="padding:12px 8px">Account</th><th style="padding:12px 8px">Status</th><th style="padding:12px 8px">Balance</th><th style="padding:12px 8px">Equity</th><th style="padding:12px 8px">Daily P/L</th><th style="padding:12px 8px">Daily limit used</th><th style="padding:12px 8px">Max limit used</th><th style="padding:12px 8px">Trades</th><th style="padding:12px 8px">Net result</th><th style="padding:12px 8px">Rule events</th><th style="padding:12px 8px">Last sync</th>
+      </tr></thead>
+      <tbody id="riskTableBody"></tbody>
+    </table>
+  </div>
+  <div id="riskDetailsList" class="breakdown-list" style="margin-top:14px"></div>
+</section>
+
 <div class="grid">
 <article class="tile"><h2>Trader management</h2><p>Use the searchable trader directory above to view profiles and challenge histories.</p></article>
 <article class="tile"><h2>Challenge management</h2><p>Review challenge status and eligibility.</p></article>
