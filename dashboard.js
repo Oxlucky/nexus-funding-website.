@@ -80,20 +80,22 @@ async function loadDashboard(){
  setupProfileEditor();
  const {data:challenges,error:challengeError}=await supabaseClient.from("challenges").select("id,account_size,purchase_price,currency,payment_status,challenge_status,purchased_at").eq("trader_id",session.user.id).order("created_at",{ascending:false});
  if(challengeError)throw challengeError;
+ // Only paid challenges appear in the trader portal. Unpaid test records remain in the database for audit.
+ const visibleChallenges=(challenges||[]).filter(item=>String(item.payment_status||"").toLowerCase()==="paid" && String(item.challenge_status||"").toLowerCase()!=="cancelled");
  const list=byId("challengeList");list.replaceChildren();
- if(!challenges?.length){list.className="empty";list.textContent="You don't have any challenges yet. Challenge purchases will become available after launch."; }
+ if(!visibleChallenges.length){list.className="empty";list.textContent="No paid challenges are linked to your account yet. Challenge purchases will appear here after the payment system is approved and launched."; }
  else{
   list.className="";
-  challenges.forEach(item=>{
+  visibleChallenges.forEach(item=>{
    const row=document.createElement("div");row.className="challenge";
    addText(row,"span","Account: $"+Number(item.account_size).toLocaleString());
    addText(row,"span","Status: "+item.challenge_status);
-   addText(row,"span","Payment: "+item.payment_status);
+   addText(row,"span","Payment: Paid");
    addText(row,"span","Purchased: "+formatDate(item.purchased_at));
    list.appendChild(row);
   });
  }
- await Promise.all([loadTradingPerformance((challenges||[]).map(c=>c.id)),loadRewardHistory(session.user.id)]);
+ await Promise.all([loadTradingPerformance(visibleChallenges.map(c=>c.id)),loadRewardHistory(session.user.id)]);
  const {data:plans,error:plansError}=await supabaseClient.from("challenge_plans").select("account_size,price,currency,is_active").eq("is_active",true).order("account_size",{ascending:true});
  if(plansError)throw plansError;
  const planList=byId("planList");planList.replaceChildren();
