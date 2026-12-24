@@ -79,7 +79,7 @@ async function loadDashboard(){
     adminLink.id="adminDashboardLink";
     adminLink.className="admin-link";
     adminLink.href="admin.html";
-    adminLink.textContent="Admin Dashboard ↗";
+    adminLink.textContent="Admin Area ↗";
     adminArea.appendChild(adminLink);
    }
   }
