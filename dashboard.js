@@ -73,14 +73,14 @@ async function loadDashboard(){
  try{
   const {data:adminRole,error:adminError}=await supabaseClient.rpc("nexus_current_admin_role_v1");
   if(!adminError && adminRole){
-   const header= document.querySelector("header .top");
-   if(header && !byId("adminDashboardLink")){
+   const accountActions=document.querySelector(".account-actions");
+   if(accountActions && !byId("adminDashboardLink")){
     const adminLink=document.createElement("a");
     adminLink.id="adminDashboardLink";
     adminLink.className="admin-link";
     adminLink.href="admin.html";
     adminLink.textContent="Admin Dashboard ↗";
-    header.appendChild(adminLink);
+    accountActions.appendChild(adminLink);
    }
   }
  }catch(_adminCheckError){ /* Keep the trader dashboard available if admin verification is unavailable. */ }
