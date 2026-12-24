@@ -69,6 +69,21 @@ async function loadDashboard(){
  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
  if(sessionError)throw sessionError;
  if(!session){window.location.replace("auth.html");return;}
+ // Show the separate Admin Dashboard entry only when the database confirms active admin access.
+ try{
+  const {data:adminRole,error:adminError}=await supabaseClient.rpc("nexus_current_admin_role_v1");
+  if(!adminError && adminRole){
+   const header= document.querySelector("header .top");
+   if(header && !byId("adminDashboardLink")){
+    const adminLink=document.createElement("a");
+    adminLink.id="adminDashboardLink";
+    adminLink.className="admin-link";
+    adminLink.href="admin.html";
+    adminLink.textContent="Admin Dashboard ↗";
+    header.appendChild(adminLink);
+   }
+  }
+ }catch(_adminCheckError){ /* Keep the trader dashboard available if admin verification is unavailable. */ }
  byId("accountStatus").textContent="Signed in";
  byId("traderEmail").textContent=session.user.email||"—";
  byId("createdAt").textContent=formatDate(session.user.created_at);
