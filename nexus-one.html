@@ -36,7 +36,7 @@
 <article class="account-card" data-account-size="100000"><div class="size">$100,000 ACCOUNT</div><div class="price">$349</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">Our largest proposed account.</p></article>
 </div>
 <div class="metric-grid"><div class="metric"><strong>8%</strong><span>PROFIT TARGET</span></div><div class="metric"><strong>4%</strong><span>DAILY LOSS LIMIT</span></div><div class="metric"><strong>8%</strong><span>MAXIMUM LOSS</span></div><div class="metric"><strong>80/20</strong><span>PROPOSED PROFIT SPLIT</span></div></div>
-<div class="launch-note"><strong>Payment testing:</strong> The checkout connection is being tested in Safaricom Daraja Sandbox only. This is not live payment acceptance. Pricing, objectives, account conditions and reward arrangements remain subject to final approval before public launch.</div>
+<div class="launch-note"><strong>Purchases temporarily paused:</strong> We are updating our payment options. Challenge selection is available for viewing, but checkout and payments are currently disabled. Pricing, objectives, account conditions and reward arrangements remain subject to final approval before public launch.</div>
 </section>
 <section class="detail-section"><div class="section-wrap detail-grid"><div><div class="eyebrow"><i></i> HOW THE EVALUATION WORKS</div><h2>TRADE WITH A CLEAR OBJECTIVE.</h2><p>Your evaluation is designed to assess whether you can reach the profit target while staying within the risk limits. Meeting the target alone is not enough: all trading activity is subject to review and the final programme terms.</p></div><div class="detail-list"><div><b>01</b><span>Choose one of the four proposed account sizes.</span></div><div><b>02</b><span>Trade selected Forex pairs and Gold (XAUUSD).</span></div><div><b>03</b><span>Reach the 8% target without breaching loss limits.</span></div><div><b>04</b><span>Complete account review before any progression decision.</span></div></div></div></section>
 <section class="detail-section"><div class="section-wrap detail-grid"><div><div class="eyebrow"><i></i> PROPOSED TRADING CONDITIONS</div><h2>RULES YOU CAN UNDERSTAND.</h2><p>We intend to keep the initial programme straightforward. Full definitions — including how daily loss and maximum loss are calculated, time-zone reset rules, prohibited practices and reward eligibility — must be published before launch.</p></div><div class="detail-list"><div><b>MARKETS</b><span>Selected Forex pairs and Gold (XAUUSD).</span></div><div><b>STYLE</b><span>Manual trading; automated strategies are not part of the initial plan.</span></div><div><b>NEWS</b><span>News trading is proposed to be permitted.</span></div><div><b>WEEKENDS</b><span>Weekend holding is proposed to be permitted.</span></div><div><b>REWARDS</b><span>Proposed 80% trader / 20% NEXUS split on eligible rewards, subject to final terms.</span></div></div></div></section>
@@ -54,9 +54,9 @@
  const size=Number(selectedSize).toLocaleString("en-US");
  const price=card.querySelector(".price")?.textContent||"";
  const note=document.getElementById("selectedPlanNote");
- note.textContent="Selected challenge: $"+size+" account · "+price+" proposed fee. Sandbox checkout is available for controlled testing only."
+ note.textContent="Selected challenge: $"+size+" account · "+price+" proposed fee. Purchases are temporarily unavailable while our payment options are being updated."
  note.classList.add("show");
  card.scrollIntoView({behavior:"smooth",block:"center"});
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="checkout.js"></script><script src="script.js"></script></body></html>
+<script src="script.js"></script></body></html>
