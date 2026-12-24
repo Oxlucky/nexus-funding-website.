@@ -67,7 +67,7 @@ if(grid){
     const returnTo="nexus-one.html?account_size="+encodeURIComponent(String(selectedPlan.account_size));
     window.location.assign("auth.html?return_to="+encodeURIComponent(returnTo));return;
    }
-   const response=await fetch(SUPABASE_URL+"/functions/v1/mpesa-stk-push-v5",{
+   const response=await fetch(SUPABASE_URL+"/functions/v1/mpesa-stk-push-v3",{
     method:"POST",
     headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},
     body:JSON.stringify({plan_id:selectedPlan.id,phone_number:phone})
