@@ -112,7 +112,7 @@
    }
    const {data:challengeId,error:createError}=await client.rpc("nexus_create_pending_challenge_v1",{p_plan_id:plan.id});
    if(createError)throw createError;
-   const response=await fetch(SUPABASE_URL+"/functions/v1/paystack-initialize",{
+   const response=await fetch(SUPABASE_URL+"/functions/v1/paystack-initialize-v2",{
     method:"POST",
     headers:{
      "Content-Type":"application/json",
