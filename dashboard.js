@@ -35,7 +35,19 @@ async function loadTradingPerformance(challengeIds){
   if(!challengeIds.length){setEmpty("performanceMetrics","No challenge account is linked yet. Trading statistics will appear here when an account is activated and synced.");setEmpty("recentTrades","No trading records yet.");setEmpty("accountHistory","No account balance snapshots yet.");return;}
   const {data:accounts,error:accountError}=await supabaseClient.from("trading_accounts").select("id,challenge_id,platform,account_status,initial_balance,current_balance,current_equity").in("challenge_id",challengeIds);
   if(accountError)throw accountError;
-  if(!accounts?.length){setEmpty("performanceMetrics","No trading account is connected yet. Performance figures will appear after your trading account is activated and synced.");setEmpty("recentTrades","No closed trades have been synced yet.");setEmpty("accountHistory","No account balance snapshots have been recorded yet.");return;}
+  const accountList=byId("tradingAccountList");
+  if(!accounts?.length){setEmpty("tradingAccountList","No trading account record is linked to your paid challenges yet.");setEmpty("performanceMetrics","No trading account is available yet. Performance figures will appear after an account is connected and synced.");setEmpty("recentTrades","No closed trades have been synced yet.");setEmpty("accountHistory","No account balance snapshots have been recorded yet.");return;}
+  accountList.className="trading-account-grid";accountList.replaceChildren();
+  accounts.forEach(account=>{
+   const card=document.createElement("article");card.className="trading-account-card";
+   const top=document.createElement("div");top.className="account-top";
+   addText(top,"span",account.platform||"Trading platform","account-platform");
+   addText(top,"span",String(account.account_status||"unknown").replaceAll("_"," "),"account-state");
+   card.appendChild(top);
+   const balances=document.createElement("div");balances.className="account-balance";
+   [["Initial balance",account.initial_balance],["Current balance",account.current_balance],["Current equity",account.current_equity]].forEach(([label,value])=>{const item=document.createElement("div");addText(item,"small",label);addText(item,"strong",value==null?"—":money(value));balances.appendChild(item);});
+   card.appendChild(balances);accountList.appendChild(card);
+  });
   const accountIds=accounts.map(a=>a.id);
   const {data:trades,error:tradeError}=await supabaseClient.from("trade_history").select("id,trading_account_id,symbol,trade_type,volume,profit,commission,swap,opened_at,closed_at").in("trading_account_id",accountIds).not("closed_at","is",null).order("closed_at",{ascending:false});
   if(tradeError)throw tradeError;
