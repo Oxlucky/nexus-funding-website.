@@ -30,22 +30,112 @@
 <section class="challenge-hero"><div class="section-wrap"><div class="eyebrow"><i></i> THE FOUNDING PROGRAMME</div><h1>NEXUS <span style="color:var(--mint)">ONE.</span></h1><p>One focused evaluation built around clear objectives, defined risk boundaries and disciplined Forex and Gold trading. Show consistency through your process — not just one good trade.</p></div></section>
 <section class="section-wrap account-section"><div class="account-heading"><span class="proposed-pill">PROPOSED LAUNCH PRICING</span><h2>CHOOSE YOUR ACCOUNT SIZE.</h2><p>Select the account level that fits your trading approach.</p></div>
 <div class="selected-plan-note" id="selectedPlanNote" role="status"></div><div class="account-grid">
-<article class="account-card" data-account-size="10000"><div class="size">$10,000 ACCOUNT</div><div class="price">$59</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A focused starting account.</p></article>
-<article class="account-card featured" data-account-size="25000"><div class="size">$25,000 ACCOUNT</div><div class="price">$119</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A balanced account option.</p></article>
-<article class="account-card" data-account-size="50000"><div class="size">$50,000 ACCOUNT</div><div class="price">$199</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">For a larger evaluation target.</p></article>
-<article class="account-card" data-account-size="100000"><div class="size">$100,000 ACCOUNT</div><div class="price">$349</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">Our largest proposed account.</p></article>
+<article class="account-card" data-account-size="10000"><div class="size">$10,000 ACCOUNT</div><div class="price">$59</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A focused starting account.</p><button class="button button-primary button-full purchase-button" type="button" data-purchase-size="10000" disabled>Loading secure checkout…</button></article>
+<article class="account-card featured" data-account-size="25000"><div class="size">$25,000 ACCOUNT</div><div class="price">$119</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">A balanced account option.</p><button class="button button-primary button-full purchase-button" type="button" data-purchase-size="25000" disabled>Loading secure checkout…</button></article>
+<article class="account-card" data-account-size="50000"><div class="size">$50,000 ACCOUNT</div><div class="price">$199</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">For a larger evaluation target.</p><button class="button button-primary button-full purchase-button" type="button" data-purchase-size="50000" disabled>Loading secure checkout…</button></article>
+<article class="account-card" data-account-size="100000"><div class="size">$100,000 ACCOUNT</div><div class="price">$349</div><div class="label">ONE-TIME CHALLENGE FEE</div><p class="account-note">Our largest proposed account.</p><button class="button button-primary button-full purchase-button" type="button" data-purchase-size="100000" disabled>Loading secure checkout…</button></article>
 </div>
 <div class="metric-grid"><div class="metric"><strong>8%</strong><span>PROFIT TARGET</span></div><div class="metric"><strong>4%</strong><span>DAILY LOSS LIMIT</span></div><div class="metric"><strong>8%</strong><span>MAXIMUM LOSS</span></div><div class="metric"><strong>80/20</strong><span>PROPOSED PROFIT SPLIT</span></div></div>
-<div class="launch-note"><strong>Purchases temporarily paused:</strong> We are updating our payment options. Challenge selection is available for viewing, but checkout and payments are currently disabled. Pricing, objectives, account conditions and reward arrangements remain subject to final approval before public launch.</div>
+<div class="launch-note" id="checkoutNotice" role="status"><strong>TEST CHECKOUT ONLY:</strong> NEXUS FUNDING checkout is connected to Paystack test mode. Test transactions only; no real money should be charged. Pricing, objectives, account conditions and reward arrangements remain proposals subject to final approval before public launch.</div>
 </section>
 <section class="detail-section"><div class="section-wrap detail-grid"><div><div class="eyebrow"><i></i> HOW THE EVALUATION WORKS</div><h2>TRADE WITH A CLEAR OBJECTIVE.</h2><p>Your evaluation is designed to assess whether you can reach the profit target while staying within the risk limits. Meeting the target alone is not enough: all trading activity is subject to review and the final programme terms.</p></div><div class="detail-list"><div><b>01</b><span>Choose one of the four proposed account sizes.</span></div><div><b>02</b><span>Trade selected Forex pairs and Gold (XAUUSD).</span></div><div><b>03</b><span>Reach the 8% target without breaching loss limits.</span></div><div><b>04</b><span>Complete account review before any progression decision.</span></div></div></div></section>
 <section class="detail-section"><div class="section-wrap detail-grid"><div><div class="eyebrow"><i></i> PROPOSED TRADING CONDITIONS</div><h2>RULES YOU CAN UNDERSTAND.</h2><p>We intend to keep the initial programme straightforward. Full definitions — including how daily loss and maximum loss are calculated, time-zone reset rules, prohibited practices and reward eligibility — must be published before launch.</p></div><div class="detail-list"><div><b>MARKETS</b><span>Selected Forex pairs and Gold (XAUUSD).</span></div><div><b>STYLE</b><span>Manual trading; automated strategies are not part of the initial plan.</span></div><div><b>NEWS</b><span>News trading is proposed to be permitted.</span></div><div><b>WEEKENDS</b><span>Weekend holding is proposed to be permitted.</span></div><div><b>REWARDS</b><span>Proposed 80% trader / 20% NEXUS split on eligible rewards, subject to final terms.</span></div></div></div></section>
 <section class="page-cta"><div class="section-wrap"><h2>BUILT FOR THE DISCIPLINED.</h2><p>We're preparing the systems and rules before opening applications.</p><a class="button button-primary" href="index.html">Return to NEXUS FUNDING <span>↗</span></a></div></section>
 </main>
 <footer><div class="section-wrap footer-inner"><a class="brand" href="index.html"><img class="brand-logo" src="assets/nexus-funding-logo.webp" alt="NEXUS FUNDING logo"><span class="brand-name">NEXUS <b>FUNDING</b><small>TRADE. PROVE. EARN.</small></span></a><p>© <span id="year"></span> NEXUS FUNDING. All rights reserved.</p><a href="#">Back to top ↑</a></div><div class="section-wrap footer-disclaimer">NEXUS FUNDING is under development. The information on this page is a proposal and is not an offer to purchase a challenge. Trading involves risk. Final terms and conditions will apply.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
+ const SUPABASE_URL="https://envtjllyrktyuhqazqmo.supabase.co";
+ const SUPABASE_KEY="sb_publishable_WUPyeknbVARFOtlrql4TMA_mMaGmlMU";
  const params=new URLSearchParams(window.location.search);
+ const selectedSize=params.get("account_size");
+ const note=document.getElementById("selectedPlanNote");
+ const notice=document.getElementById("checkoutNotice");
+ const buttons=Array.from(document.querySelectorAll(".purchase-button"));
+ function showNotice(message,isError=false){
+  notice.textContent=message;
+  notice.style.borderColor=isError?"#a84a4a":"#31553e";
+  notice.style.color=isError?"#ffdada":"#aebfb3";
+ }
+ if(selectedSize){
+  const card=Array.from(document.querySelectorAll(".account-card")).find(item=>item.dataset.accountSize===selectedSize);
+  if(card){
+   card.classList.add("selected");
+   const size=Number(selectedSize).toLocaleString("en-US");
+   const price=card.querySelector(".price")?.textContent||"";
+   note.textContent="Selected challenge: $"+size+" account · "+price+" proposed fee. Checkout is currently operating in test mode only.";
+   note.classList.add("show");
+   card.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+ }
+ if(!window.supabase){
+  showNotice("Secure checkout could not load. Please refresh the page and try again.",true);
+  return;
+ }
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ let plansBySize={};
+ async function loadPlans(){
+  try{
+   const {data,error}=await client.from("challenge_plans")
+    .select("id,account_size,price,currency,is_active")
+    .eq("is_active",true).eq("currency","USD")
+    .in("account_size",[10000,25000,50000,100000]);
+   if(error)throw error;
+   for(const plan of (data||[])) plansBySize[String(Number(plan.account_size))]=plan;
+   buttons.forEach(button=>{
+    const plan=plansBySize[button.dataset.purchaseSize];
+    if(!plan){button.textContent="Currently unavailable";button.disabled=true;return;}
+    const card=button.closest(".account-card");
+    if(card)card.querySelector(".price").textContent="$"+Number(plan.price).toLocaleString("en-US",{maximumFractionDigits:2});
+    button.textContent="Continue to TEST checkout";
+    button.disabled=false;
+   });
+  }catch(error){
+   showNotice("Checkout is not ready yet: "+(error.message||"Please try again later."),true);
+   buttons.forEach(button=>{button.textContent="Checkout unavailable";button.disabled=true;});
+  }
+ }
+ async function beginCheckout(button){
+  const size=button.dataset.purchaseSize;
+  const plan=plansBySize[size];
+  if(!plan)return;
+  const original=button.textContent;
+  button.disabled=true;button.textContent="Preparing secure checkout…";
+  try{
+   const {data:{session},error:sessionError}=await client.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!session){
+    const returnTo="nexus-one.html?account_size="+encodeURIComponent(size);
+    window.location.assign("auth.html?return_to="+encodeURIComponent(returnTo));
+    return;
+   }
+   const {data:challengeId,error:createError}=await client.rpc("nexus_create_pending_challenge_v1",{p_plan_id:plan.id});
+   if(createError)throw createError;
+   const response=await fetch(SUPABASE_URL+"/functions/v1/paystack-initialize",{
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json",
+     "apikey":SUPABASE_KEY,
+     "Authorization":"Bearer "+session.access_token
+    },
+    body:JSON.stringify({challenge_id:challengeId})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.success||!result.authorization_url){
+    throw new Error(result.error||"We couldn't start the test checkout. Please try again.");
+   }
+   window.location.assign(result.authorization_url);
+  }catch(error){
+   showNotice(error.message||"Checkout could not be started. Please try again.",true);
+   button.disabled=false;button.textContent=original;
+  }
+ }
+ buttons.forEach(button=>button.addEventListener("click",()=>beginCheckout(button)));
+ loadPlans();
+})();
+</script>
+<script src="script.js"></script></body></html>
  const selectedSize=params.get("account_size");
  if(!selectedSize)return;
  const card=Array.from(document.querySelectorAll(".account-card")).find(item=>item.dataset.accountSize===selectedSize);
