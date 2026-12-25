@@ -316,7 +316,7 @@ async function loadChallenges() {
       const actionCell = document.createElement("td");
       actionCell.style.padding = "12px 8px";
       const challengeId = challenge.id || challenge.challenge_id;
-      if (challenge.challenge_status === "pending" && challenge.payment_status === "successful" && challengeId) {
+      if (challenge.challenge_status === "pending" && challenge.payment_status === "paid" && challengeId) {
         const activateButton = document.createElement("button");
         activateButton.type = "button";
         activateButton.textContent = "Activate";
