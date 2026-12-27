@@ -673,6 +673,70 @@ async function loadAuditLogs() {
   }
 }
 
+
+function setBrokerAccountsMessage(text, isError = false) {
+  const el = byId("brokerAccountsMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadBrokerAccounts() {
+  const button = byId("brokerAccountsRefresh");
+  const table = byId("brokerAccountsTable");
+  const body = byId("brokerAccountsTableBody");
+  button.disabled = true;
+  table.hidden = true;
+  body.replaceChildren();
+  setBrokerAccountsMessage("Loading eligible trading accounts…");
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("nexus-broker-account-list", {
+      body: {}
+    });
+    if (error) throw error;
+    const accounts = Array.isArray(data?.accounts) ? data.accounts : [];
+    if (!accounts.length) {
+      setBrokerAccountsMessage("No eligible paid, active trading accounts were found.");
+      return;
+    }
+    accounts.forEach((account) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        account.account_size == null ? "—" : "$" + Number(account.account_size).toLocaleString(),
+        account.platform || "—",
+        account.account_status || "—",
+        account.initial_balance == null ? "—" : Number(account.initial_balance).toLocaleString(),
+        account.current_balance == null ? "—" : Number(account.current_balance).toLocaleString(),
+        account.current_equity == null ? "—" : Number(account.current_equity).toLocaleString(),
+        safeDate(account.created_at)
+      ];
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = index === 0 ? "#20b86a" : "#dcebe1";
+        if (index === 2) {
+          td.style.color = "#ffffff";
+          td.style.fontWeight = "700";
+        }
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+    table.hidden = false;
+    setBrokerAccountsMessage(accounts.length + " eligible trading account(s) found.");
+  } catch (error) {
+    console.error("Broker account list error:", error);
+    setBrokerAccountsMessage("Could not load broker accounts. Check the function deployment and administrator session, then refresh.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("brokerAccountsRefresh").addEventListener("click", loadBrokerAccounts);
+
+
 function showAdmin(role, user) {
   loginPanel.hidden = true;
   adminPanel.hidden = false;
@@ -684,6 +748,7 @@ function showAdmin(role, user) {
   loadPayments();
   loadPayouts();
   loadRiskMonitoring();
+  loadBrokerAccounts();
   loadAuditLogs();
 }
 
