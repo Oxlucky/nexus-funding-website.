@@ -186,6 +186,26 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
 </section>
 
 
+
+<section class="overview" aria-labelledby="brokerAccountsTitle">
+  <div class="eyebrow">BROKER CONNECTIONS</div>
+  <h2 id="brokerAccountsTitle" style="font:700 20px var(--display);margin:7px 0 8px">Trading account connections</h2>
+  <p class="sub">Review paid, active trading accounts and their connection readiness. Broker credentials are not displayed here.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+    <button id="brokerAccountsRefresh" type="button">Refresh accounts</button>
+  </div>
+  <div id="brokerAccountsMessage" class="notice" aria-live="polite">Loading eligible trading accounts…</div>
+  <div style="overflow-x:auto">
+    <table id="brokerAccountsTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:850px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Account size</th><th style="padding:12px 8px">Platform</th><th style="padding:12px 8px">Connection status</th><th style="padding:12px 8px">Initial balance</th><th style="padding:12px 8px">Current balance</th><th style="padding:12px 8px">Current equity</th><th style="padding:12px 8px">Created</th>
+      </tr></thead>
+      <tbody id="brokerAccountsTableBody"></tbody>
+    </table>
+  </div>
+  <div class="notice">Connection status is based on the NEXUS database record. It does not independently prove a live MT5 broker connection. Token issuance will remain disabled until the broker gateway and MT5 data source are hardened and verified.</div>
+</section>
+
 <section class="overview" aria-labelledby="auditLogsTitle">
   <div class="eyebrow">ADMIN AUDIT LOGS</div>
   <h2 id="auditLogsTitle" style="font:700 20px var(--display);margin:7px 0 8px">Administrator activity history</h2>
