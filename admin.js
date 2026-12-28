@@ -737,6 +737,83 @@ async function loadBrokerAccounts() {
 byId("brokerAccountsRefresh").addEventListener("click", loadBrokerAccounts);
 
 
+
+function setBrokerAuditMessage(text, isError = false) {
+  const el = byId("brokerAuditMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadBrokerAuditEvents() {
+  const button = byId("brokerAuditRefresh");
+  const table = byId("brokerAuditTable");
+  const body = byId("brokerAuditTableBody");
+  button.disabled = true;
+  table.hidden = true;
+  body.replaceChildren();
+  setBrokerAuditMessage("Loading broker connection events…");
+  try {
+    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session?.access_token) throw new Error("Administrator session is required.");
+
+    const response = await fetch(SUPABASE_URL + "/functions/v1/nexus-broker-audit-list", {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + session.access_token,
+        "apikey": SUPABASE_PUBLISHABLE_KEY
+      }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error || "The broker audit request was rejected (HTTP " + response.status + ").");
+    }
+    if (result.success !== true || !Array.isArray(result.events)) {
+      throw new Error("The broker audit function returned an unexpected response.");
+    }
+
+    if (!result.events.length) {
+      setBrokerAuditMessage("No broker gateway events have been recorded yet. This is expected until an authenticated test request reaches the gateway.");
+      return;
+    }
+
+    result.events.forEach((event) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        safeDate(event.created_at),
+        event.trading_account_id || "—",
+        event.provider || "—",
+        event.event_type || "—",
+        event.event_status || "—",
+        event.external_account_id || "—",
+        event.error_code || "—",
+        event.event_details == null ? "—" : JSON.stringify(event.event_details)
+      ];
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = index === 4 ? "#ffffff" : "#dcebe1";
+        if (index === 4) td.style.fontWeight = "700";
+        td.style.overflowWrap = "anywhere";
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+    table.hidden = false;
+    setBrokerAuditMessage(result.count + " broker gateway event(s) returned (maximum " + result.limit + ").");
+  } catch (error) {
+    console.error("Broker gateway audit error:", error);
+    setBrokerAuditMessage(error.message || "Broker gateway audit events could not be loaded.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("brokerAuditRefresh").addEventListener("click", loadBrokerAuditEvents);
+
 function showAdmin(role, user) {
   loginPanel.hidden = true;
   adminPanel.hidden = false;
@@ -749,6 +826,7 @@ function showAdmin(role, user) {
   loadPayouts();
   loadRiskMonitoring();
   loadBrokerAccounts();
+  loadBrokerAuditEvents();
   loadAuditLogs();
 }
 
