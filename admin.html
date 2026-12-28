@@ -206,6 +206,25 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
   <div class="notice">Connection status is based on the NEXUS database record. It does not independently prove a live MT5 broker connection. Token issuance will remain disabled until the broker gateway and MT5 data source are hardened and verified.</div>
 </section>
 
+
+<section class="overview" aria-labelledby="brokerAuditTitle">
+  <div class="eyebrow">BROKER GATEWAY AUDIT</div>
+  <h2 id="brokerAuditTitle" style="font:700 20px var(--display);margin:7px 0 8px">Broker connection event history</h2>
+  <p class="sub">Read-only record of requests received or rejected by the NEXUS broker gateway. These events do not prove that an MT5 provider or account identity has been verified.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+    <button id="brokerAuditRefresh" type="button">Refresh connection events</button>
+  </div>
+  <div id="brokerAuditMessage" class="notice" aria-live="polite">Loading broker connection events…</div>
+  <div style="overflow-x:auto">
+    <table id="brokerAuditTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:1050px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Date</th><th style="padding:12px 8px">Trading account ID</th><th style="padding:12px 8px">Provider</th><th style="padding:12px 8px">Event type</th><th style="padding:12px 8px">Status</th><th style="padding:12px 8px">External account ID</th><th style="padding:12px 8px">Error code</th><th style="padding:12px 8px">Event details</th>
+      </tr></thead>
+      <tbody id="brokerAuditTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
 <section class="overview" aria-labelledby="auditLogsTitle">
   <div class="eyebrow">ADMIN AUDIT LOGS</div>
   <h2 id="auditLogsTitle" style="font:700 20px var(--display);margin:7px 0 8px">Administrator activity history</h2>
