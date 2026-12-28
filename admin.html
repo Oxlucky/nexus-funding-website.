@@ -225,6 +225,24 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
   </div>
 </section>
 
+<section class="overview" aria-labelledby="brokerSecurityAuditTitle">
+  <div class="eyebrow">BROKER SECURITY AUDIT</div>
+  <h2 id="brokerSecurityAuditTitle" style="font:700 20px var(--display);margin:7px 0 8px">Rejected gateway requests</h2>
+  <p class="sub">Read-only history of missing or invalid gateway tokens and other rejected requests. Raw tokens and credentials are never displayed.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+    <button id="brokerSecurityAuditRefresh" type="button">Refresh security events</button>
+  </div>
+  <div id="brokerSecurityAuditMessage" class="notice" aria-live="polite">Loading gateway security events…</div>
+  <div style="overflow-x:auto">
+    <table id="brokerSecurityAuditTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:850px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Date</th><th style="padding:12px 8px">Event type</th><th style="padding:12px 8px">Status</th><th style="padding:12px 8px">Error code</th><th style="padding:12px 8px">Details</th>
+      </tr></thead>
+      <tbody id="brokerSecurityAuditTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
 <section class="overview" aria-labelledby="auditLogsTitle">
   <div class="eyebrow">ADMIN AUDIT LOGS</div>
   <h2 id="auditLogsTitle" style="font:700 20px var(--display);margin:7px 0 8px">Administrator activity history</h2>
