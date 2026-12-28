@@ -814,6 +814,79 @@ async function loadBrokerAuditEvents() {
 
 byId("brokerAuditRefresh").addEventListener("click", loadBrokerAuditEvents);
 
+function setBrokerSecurityAuditMessage(text, isError = false) {
+  const el = byId("brokerSecurityAuditMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadBrokerSecurityAuditEvents() {
+  const button = byId("brokerSecurityAuditRefresh");
+  const table = byId("brokerSecurityAuditTable");
+  const body = byId("brokerSecurityAuditTableBody");
+  button.disabled = true;
+  table.hidden = true;
+  body.replaceChildren();
+  setBrokerSecurityAuditMessage("Loading gateway security events…");
+  try {
+    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session?.access_token) throw new Error("Administrator session is required.");
+
+    const response = await fetch(SUPABASE_URL + "/functions/v1/nexus-broker-security-audit-list", {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + session.access_token,
+        "apikey": SUPABASE_PUBLISHABLE_KEY
+      }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error || "The security audit request was rejected (HTTP " + response.status + ").");
+    }
+    if (result.success !== true || !Array.isArray(result.events)) {
+      throw new Error("The security audit function returned an unexpected response.");
+    }
+
+    if (!result.events.length) {
+      setBrokerSecurityAuditMessage("No rejected gateway requests have been recorded yet.");
+      return;
+    }
+
+    result.events.forEach((event) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        safeDate(event.created_at),
+        event.event_type || "—",
+        event.event_status || "—",
+        event.error_code || "—",
+        event.event_details == null ? "—" : JSON.stringify(event.event_details)
+      ];
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = index === 2 ? "#ffffff" : "#dcebe1";
+        if (index === 2) td.style.fontWeight = "700";
+        td.style.overflowWrap = "anywhere";
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+    table.hidden = false;
+    setBrokerSecurityAuditMessage(result.count + " security event(s) returned (maximum " + result.limit + ").");
+  } catch (error) {
+    console.error("Broker security audit error:", error);
+    setBrokerSecurityAuditMessage(error.message || "Gateway security events could not be loaded.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("brokerSecurityAuditRefresh").addEventListener("click", loadBrokerSecurityAuditEvents);
+
 function showAdmin(role, user) {
   loginPanel.hidden = true;
   adminPanel.hidden = false;
@@ -827,6 +900,7 @@ function showAdmin(role, user) {
   loadRiskMonitoring();
   loadBrokerAccounts();
   loadBrokerAuditEvents();
+  loadBrokerSecurityAuditEvents();
   loadAuditLogs();
 }
 
