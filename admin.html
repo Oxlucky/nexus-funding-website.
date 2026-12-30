@@ -254,6 +254,25 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
 </section>
 
 
+<section class="overview" aria-labelledby="providerMilestoneHistoryTitle">
+  <div class="eyebrow">MT5 PROVIDER GOVERNANCE</div>
+  <h2 id="providerMilestoneHistoryTitle" style="font:700 20px var(--display);margin:7px 0 8px">Provider milestone history</h2>
+  <p class="sub">Read-only history of verified provider research, contact, permissions, API access, credentials, connection tests and genuine MT5 data evidence.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+    <button id="providerMilestoneHistoryRefresh" type="button">Refresh milestone history</button>
+  </div>
+  <div id="providerMilestoneHistoryMessage" class="notice" aria-live="polite">Loading provider milestone history…</div>
+  <div style="overflow-x:auto">
+    <table id="providerMilestoneHistoryTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:1050px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Date</th><th style="padding:12px 8px">Provider</th><th style="padding:12px 8px">Milestone</th><th style="padding:12px 8px">Evidence reference</th><th style="padding:12px 8px">Notes</th><th style="padding:12px 8px">Administrator ID</th>
+      </tr></thead>
+      <tbody id="providerMilestoneHistoryTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+
 <section class="overview" aria-labelledby="brokerAuditTitle">
   <div class="eyebrow">BROKER GATEWAY AUDIT</div>
   <h2 id="brokerAuditTitle" style="font:700 20px var(--display);margin:7px 0 8px">Broker connection event history</h2>
