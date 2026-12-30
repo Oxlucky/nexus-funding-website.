@@ -254,6 +254,58 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
 </section>
 
 
+
+<section class="overview" aria-labelledby="providerResearchTitle">
+  <div class="eyebrow">PROVIDER RESEARCH WORKSPACE</div>
+  <h2 id="providerResearchTitle" style="font:700 20px var(--display);margin:7px 0 8px">MT5 provider research</h2>
+  <p class="sub">Capture provider research, source references, findings and unanswered questions before recording formal readiness milestones. Research verification does not approve a provider or confirm contractual permission.</p>
+  <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+    <h3 style="font:700 16px var(--display);margin:0 0 8px">Record research finding</h3>
+    <p class="sub">Use reliable sources and identify what remains unknown. Never enter API keys, passwords, access tokens or other secrets.</p>
+    <form id="providerResearchForm" style="display:grid;gap:10px;max-width:760px;margin-top:12px">
+      <label for="providerResearchProvider">Provider</label>
+      <select id="providerResearchProvider" required>
+        <option value="FXUP">FXUP</option>
+        <option value="TFB">The Financial Business (TFB)</option>
+      </select>
+      <label for="providerResearchTopic">Research topic</label>
+      <input id="providerResearchTopic" type="text" minlength="2" maxlength="150" required placeholder="e.g. MT5 infrastructure, pricing, API capabilities">
+      <label for="providerResearchFindings">Findings</label>
+      <textarea id="providerResearchFindings" minlength="2" maxlength="10000" rows="5" required placeholder="Record what the source actually confirms, including important limitations."></textarea>
+      <label for="providerResearchEvidence">Evidence reference (optional)</label>
+      <input id="providerResearchEvidence" type="text" maxlength="2048" placeholder="Official documentation URL, email reference or document ID">
+      <label for="providerResearchQuestions">Outstanding questions (optional)</label>
+      <textarea id="providerResearchQuestions" maxlength="5000" rows="3" placeholder="What still needs confirmation from the provider?"></textarea>
+      <label for="providerResearchStatus">Research verification status</label>
+      <select id="providerResearchStatus" required>
+        <option value="unverified">Unverified</option>
+        <option value="under_review">Under review</option>
+        <option value="verified">Verified against evidence</option>
+        <option value="needs_follow_up">Needs follow-up</option>
+      </select>
+      <button id="providerResearchSubmit" type="submit">Save research finding</button>
+      <div id="providerResearchFormMessage" class="notice" aria-live="polite">Research records are separate from provider approval and readiness milestones.</div>
+    </form>
+  </div>
+  <div style="border-top:1px solid var(--line);margin-top:22px;padding-top:16px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <h3 style="font:700 16px var(--display);margin:0">Research history</h3>
+      <button id="providerResearchRefresh" type="button">Refresh research</button>
+    </div>
+    <div id="providerResearchHistoryMessage" class="notice" aria-live="polite">Loading provider research…</div>
+    <div style="overflow-x:auto">
+      <table id="providerResearchTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:1200px">
+        <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+          <th style="padding:12px 8px">Date</th><th style="padding:12px 8px">Provider</th><th style="padding:12px 8px">Topic</th><th style="padding:12px 8px">Findings</th><th style="padding:12px 8px">Evidence reference</th><th style="padding:12px 8px">Outstanding questions</th><th style="padding:12px 8px">Verification</th><th style="padding:12px 8px">Recorded by</th>
+        </tr></thead>
+        <tbody id="providerResearchTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="notice">A research entry marked “Verified against evidence” records an administrator's assessment of that research entry only. It does not confirm that the provider permits NEXUS Funding's business model, grant API access, or qualify the provider as approved.</div>
+</section>
+
+
 <section class="overview" aria-labelledby="providerMilestoneHistoryTitle">
   <div class="eyebrow">MT5 PROVIDER GOVERNANCE</div>
   <h2 id="providerMilestoneHistoryTitle" style="font:700 20px var(--display);margin:7px 0 8px">Provider milestone history</h2>
