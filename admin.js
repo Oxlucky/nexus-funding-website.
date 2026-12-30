@@ -673,6 +673,60 @@ async function loadAuditLogs() {
   }
 }
 
+function setProviderMilestoneHistoryMessage(text, isError = false) {
+  const el = byId("providerMilestoneHistoryMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadProviderMilestoneHistory() {
+  const table = byId("providerMilestoneHistoryTable");
+  const body = byId("providerMilestoneHistoryTableBody");
+  table.hidden = true;
+  body.replaceChildren();
+  setProviderMilestoneHistoryMessage("Loading verified provider milestones…");
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_provider_milestone_history_v1");
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    if (!rows.length) {
+      setProviderMilestoneHistoryMessage("No provider milestones have been verified and recorded yet. This is expected until genuine evidence is available.");
+      return;
+    }
+    rows.forEach((log) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const details = log.details && typeof log.details === "object" ? log.details : {};
+      const values = [
+        safeDate(log.created_at),
+        log.entity_id || "—",
+        details.milestone || "—",
+        details.evidence_reference || "—",
+        details.notes || "—",
+        log.admin_user_id || "—"
+      ];
+      values.forEach((value) => {
+        const td = document.createElement("td");
+        td.textContent = String(value);
+        td.style.padding = "12px 8px";
+        td.style.color = "#dcebe1";
+        td.style.overflowWrap = "anywhere";
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+    table.hidden = false;
+    setProviderMilestoneHistoryMessage(rows.length + " verified provider milestone record(s) found.");
+  } catch (error) {
+    console.error("Provider milestone history error:", error);
+    setProviderMilestoneHistoryMessage("Provider milestone history could not be loaded. Check the owner session and database function.", true);
+  }
+}
+
+byId("providerMilestoneHistoryRefresh").addEventListener("click", loadProviderMilestoneHistory);
+
+
 
 function setBrokerAccountsMessage(text, isError = false) {
   const el = byId("brokerAccountsMessage");
@@ -884,6 +938,7 @@ byId("providerMilestoneForm").addEventListener("submit", async (event) => {
       "Milestone recorded for " + data.provider_code + ": " + data.milestone + ". Refreshing readiness…"
     );
     await loadBrokerProviderReadiness();
+    await loadProviderMilestoneHistory();
     setProviderMilestoneMessage(
       "Milestone successfully recorded for " + data.provider_code + ": " + data.milestone + "."
     );
@@ -1061,6 +1116,7 @@ function showAdmin(role, user) {
   loadRiskMonitoring();
   loadBrokerAccounts();
   loadBrokerProviderReadiness();
+  loadProviderMilestoneHistory();
   loadBrokerAuditEvents();
   loadBrokerSecurityAuditEvents();
   loadAuditLogs();
