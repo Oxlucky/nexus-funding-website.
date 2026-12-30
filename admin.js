@@ -842,6 +842,63 @@ async function loadBrokerProviderReadiness() {
 byId("providerReadinessRefresh").addEventListener("click", loadBrokerProviderReadiness);
 
 
+function setProviderMilestoneMessage(text, isError = false) {
+  const el = byId("providerMilestoneMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+byId("providerMilestoneForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = byId("providerMilestoneSubmit");
+  button.disabled = true;
+  setProviderMilestoneMessage("Checking permissions and recording milestone…");
+
+  try {
+    const providerCode = byId("providerMilestoneProvider").value;
+    const milestone = byId("providerMilestoneName").value;
+    const evidence = byId("providerMilestoneEvidence").value.trim();
+    const notes = byId("providerMilestoneNotes").value.trim();
+
+    if (!evidence) throw new Error("An evidence reference is required.");
+
+    const { data, error } = await supabaseClient.rpc(
+      "nexus_admin_record_provider_milestone_v1",
+      {
+        p_provider_code: providerCode,
+        p_milestone: milestone,
+        p_evidence_reference: evidence,
+        p_notes: notes || null
+      }
+    );
+
+    if (error) throw error;
+    if (data?.success !== true) {
+      throw new Error("The database did not confirm the milestone update.");
+    }
+
+    byId("providerMilestoneEvidence").value = "";
+    byId("providerMilestoneNotes").value = "";
+    setProviderMilestoneMessage(
+      "Milestone recorded for " + data.provider_code + ": " + data.milestone + ". Refreshing readiness…"
+    );
+    await loadBrokerProviderReadiness();
+    setProviderMilestoneMessage(
+      "Milestone successfully recorded for " + data.provider_code + ": " + data.milestone + "."
+    );
+  } catch (error) {
+    console.error("Provider milestone recording error:", error);
+    setProviderMilestoneMessage(
+      error.message || "Milestone could not be recorded. Check owner access and evidence, then try again.",
+      true
+    );
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
 function setBrokerAuditMessage(text, isError = false) {
   const el = byId("brokerAuditMessage");
   el.textContent = text;
