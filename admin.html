@@ -207,6 +207,26 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
 </section>
 
 
+<section class="overview" aria-labelledby="providerReadinessTitle">
+  <div class="eyebrow">MT5 PROVIDER READINESS</div>
+  <h2 id="providerReadinessTitle" style="font:700 20px var(--display);margin:7px 0 8px">Provider connection readiness</h2>
+  <p class="sub">Track research, provider contact, permitted-use approval, API access, secure credential setup, connection testing and genuine MT5 data verification. Milestones are recorded only after evidence is checked.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0">
+    <button id="providerReadinessRefresh" type="button">Refresh provider readiness</button>
+  </div>
+  <div id="providerReadinessMessage" class="notice" aria-live="polite">Loading provider readiness…</div>
+  <div style="overflow-x:auto">
+    <table id="providerReadinessTable" hidden style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:1150px">
+      <thead><tr style="color:#a9c0b1;border-bottom:1px solid var(--line)">
+        <th style="padding:12px 8px">Provider</th><th style="padding:12px 8px">Progress</th><th style="padding:12px 8px">Current stage</th><th style="padding:12px 8px">Approval</th><th style="padding:12px 8px">Connection</th><th style="padding:12px 8px">Completed milestones</th><th style="padding:12px 8px">Readiness notes</th>
+      </tr></thead>
+      <tbody id="providerReadinessTableBody"></tbody>
+    </table>
+  </div>
+  <div class="notice">Fully ready means all seven milestones are recorded, both permitted-use and API access are confirmed, and the provider is approved. It does not replace final provider contract review or live production verification.</div>
+</section>
+
+
 <section class="overview" aria-labelledby="brokerAuditTitle">
   <div class="eyebrow">BROKER GATEWAY AUDIT</div>
   <h2 id="brokerAuditTitle" style="font:700 20px var(--display);margin:7px 0 8px">Broker connection event history</h2>
