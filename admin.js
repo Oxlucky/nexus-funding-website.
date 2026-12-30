@@ -738,6 +738,110 @@ byId("brokerAccountsRefresh").addEventListener("click", loadBrokerAccounts);
 
 
 
+function setProviderReadinessMessage(text, isError = false) {
+  const el = byId("providerReadinessMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadBrokerProviderReadiness() {
+  const button = byId("providerReadinessRefresh");
+  const table = byId("providerReadinessTable");
+  const body = byId("providerReadinessTableBody");
+  button.disabled = true;
+  table.hidden = true;
+  body.replaceChildren();
+  setProviderReadinessMessage("Loading MT5 provider readiness…");
+
+  try {
+    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session?.access_token) throw new Error("Administrator session is required.");
+
+    const response = await fetch(SUPABASE_URL + "/functions/v1/nexus-broker-provider-readiness", {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + session.access_token,
+        "apikey": SUPABASE_PUBLISHABLE_KEY
+      }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error || "Provider readiness request was rejected (HTTP " + response.status + ").");
+    }
+    if (result.success !== true || !Array.isArray(result.providers)) {
+      throw new Error("The provider readiness function returned an unexpected response.");
+    }
+
+    if (!result.providers.length) {
+      setProviderReadinessMessage("No MT5 providers are registered yet.");
+      return;
+    }
+
+    const milestones = [
+      ["research_completed", "Research"],
+      ["provider_contacted", "Contacted"],
+      ["permission_confirmed", "Permitted use"],
+      ["api_access_confirmed", "API access"],
+      ["credentials_configured", "Credentials"],
+      ["connection_tested", "Connection test"],
+      ["genuine_mt5_data_verified", "Genuine MT5 data"]
+    ];
+
+    result.providers.forEach((provider) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const progress = Number(provider.readiness_percentage || 0);
+      const completed = milestones
+        .filter(([key]) => provider[key] === true)
+        .map(([, label]) => label);
+      const milestoneText = milestones.map(([key, label]) =>
+        (provider[key] === true ? "✓ " : "○ ") + label
+      ).join(" · ");
+      const values = [
+        (provider.provider_name || provider.provider_code || "—") + " (" + (provider.provider_code || "—") + ")",
+        (Number(provider.completed_milestones || 0)) + "/7 · " + progress.toFixed(1) + "%",
+        provider.readiness_stage || "—",
+        provider.approval_status || "—",
+        provider.connection_status || "—",
+        milestoneText,
+        provider.readiness_notes || "—"
+      ];
+
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "12px 8px";
+        td.style.color = index === 1 ? "#20b86a" : "#dcebe1";
+        td.style.verticalAlign = "top";
+        td.style.overflowWrap = "anywhere";
+        if (index === 1 || index === 3 || index === 4) td.style.fontWeight = "700";
+        if (index === 5) td.style.minWidth = "310px";
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+
+    table.hidden = false;
+    setProviderReadinessMessage(
+      result.providers.length + " provider record(s) loaded. " +
+      "Completed milestone evidence is shown; no provider is treated as connected unless its checks are verified."
+    );
+  } catch (error) {
+    console.error("Broker provider readiness error:", error);
+    setProviderReadinessMessage(
+      error.message || "Provider readiness could not be loaded. Check the function deployment and administrator session.",
+      true
+    );
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("providerReadinessRefresh").addEventListener("click", loadBrokerProviderReadiness);
+
+
 function setBrokerAuditMessage(text, isError = false) {
   const el = byId("brokerAuditMessage");
   el.textContent = text;
@@ -899,6 +1003,7 @@ function showAdmin(role, user) {
   loadPayouts();
   loadRiskMonitoring();
   loadBrokerAccounts();
+  loadBrokerProviderReadiness();
   loadBrokerAuditEvents();
   loadBrokerSecurityAuditEvents();
   loadAuditLogs();
