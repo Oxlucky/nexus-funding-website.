@@ -223,6 +223,33 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
       <tbody id="providerReadinessTableBody"></tbody>
     </table>
   </div>
+  <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+    <h3 style="font:700 16px var(--display);margin:0 0 8px">Record a verified provider milestone</h3>
+    <p class="sub">Only submit after reviewing reliable evidence. Use a document reference or evidence URL; never enter API keys, passwords or raw credentials.</p>
+    <form id="providerMilestoneForm" style="display:grid;gap:10px;max-width:680px;margin-top:12px">
+      <label for="providerMilestoneProvider">Provider</label>
+      <select id="providerMilestoneProvider" required>
+        <option value="FXUP">FXUP</option>
+        <option value="TFB">The Financial Business (TFB)</option>
+      </select>
+      <label for="providerMilestoneName">Milestone</label>
+      <select id="providerMilestoneName" required>
+        <option value="research_completed">Research completed</option>
+        <option value="contacted">Provider contacted</option>
+        <option value="permission_confirmed">Permitted prop-firm use confirmed</option>
+        <option value="api_access_confirmed">API access confirmed</option>
+        <option value="credentials_configured">Credentials configured securely</option>
+        <option value="connection_tested">Connection tested successfully</option>
+        <option value="genuine_mt5_data_verified">Genuine MT5 data verified</option>
+      </select>
+      <label for="providerMilestoneEvidence">Evidence reference (required)</label>
+      <input id="providerMilestoneEvidence" type="text" maxlength="2048" required placeholder="Document reference or evidence URL">
+      <label for="providerMilestoneNotes">Notes (optional)</label>
+      <textarea id="providerMilestoneNotes" maxlength="4000" rows="3" placeholder="Briefly describe what was checked"></textarea>
+      <button id="providerMilestoneSubmit" type="submit">Record verified milestone</button>
+      <div id="providerMilestoneMessage" class="notice" aria-live="polite">Milestones are recorded only after the database checks pass.</div>
+    </form>
+  </div>
   <div class="notice">Fully ready means all seven milestones are recorded, both permitted-use and API access are confirmed, and the provider is approved. It does not replace final provider contract review or live production verification.</div>
 </section>
 
