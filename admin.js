@@ -755,6 +755,33 @@ async function loadProviderResearch() {
 
 byId("providerResearchRefresh").addEventListener("click", loadProviderResearch);
 
+byId("providerResearchTestCleanup").addEventListener("click", async () => {
+  const button = byId("providerResearchTestCleanup");
+  const confirmed = window.confirm(
+    "Remove only the NEXUS workspace validation test record? Genuine provider research entries will not be affected."
+  );
+  if (!confirmed) return;
+
+  button.disabled = true;
+  setProviderResearchHistoryMessage("Checking owner permissions and removing the exact validation test entry…");
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_remove_research_test_v1");
+    if (error) throw error;
+    if (data !== true) throw new Error("The database did not confirm removal of the validation test entry.");
+    await loadProviderResearch();
+    setProviderResearchHistoryMessage("The exact workspace validation test entry was removed successfully.");
+  } catch (error) {
+    console.error("Provider research test cleanup error:", error);
+    setProviderResearchHistoryMessage(
+      error.message || "The validation test entry could not be removed. No deletion was confirmed.",
+      true
+    );
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
 byId("providerResearchForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = byId("providerResearchSubmit");
