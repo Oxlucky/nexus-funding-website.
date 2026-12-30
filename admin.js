@@ -673,6 +673,146 @@ async function loadAuditLogs() {
   }
 }
 
+function setProviderResearchHistoryMessage(text, isError = false) {
+  const el = byId("providerResearchHistoryMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+function setProviderResearchFormMessage(text, isError = false) {
+  const el = byId("providerResearchFormMessage");
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+async function loadProviderResearch() {
+  const button = byId("providerResearchRefresh");
+  const table = byId("providerResearchTable");
+  const body = byId("providerResearchTableBody");
+  button.disabled = true;
+  table.hidden = true;
+  body.replaceChildren();
+  setProviderResearchHistoryMessage("Loading provider research…");
+
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_provider_research_list_v1");
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+
+    if (!rows.length) {
+      setProviderResearchHistoryMessage("No provider research has been recorded yet. Add a finding above when reliable source material is available.");
+      return;
+    }
+
+    const statusLabels = {
+      unverified: "Unverified",
+      under_review: "Under review",
+      verified: "Verified against evidence",
+      needs_follow_up: "Needs follow-up"
+    };
+
+    rows.forEach((record) => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid var(--line)";
+      const values = [
+        safeDate(record.created_at),
+        record.provider_code || "—",
+        record.research_topic || "—",
+        record.findings || "—",
+        record.evidence_reference || "—",
+        record.outstanding_questions || "—",
+        statusLabels[record.verification_status] || record.verification_status || "—",
+        record.recorded_by || "—"
+      ];
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = String(value);
+        td.style.padding = "12px 8px";
+        td.style.color = index === 6 ? "#20b86a" : "#dcebe1";
+        td.style.verticalAlign = "top";
+        td.style.whiteSpace = "pre-wrap";
+        td.style.overflowWrap = "anywhere";
+        if (index === 6) td.style.fontWeight = "700";
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+
+    table.hidden = false;
+    setProviderResearchHistoryMessage(rows.length + " provider research record(s) loaded.");
+  } catch (error) {
+    console.error("Provider research history error:", error);
+    setProviderResearchHistoryMessage(
+      error.message || "Provider research could not be loaded. Check the owner session and database function.",
+      true
+    );
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("providerResearchRefresh").addEventListener("click", loadProviderResearch);
+
+byId("providerResearchForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = byId("providerResearchSubmit");
+  button.disabled = true;
+  setProviderResearchFormMessage("Checking owner permissions and saving research…");
+
+  try {
+    const providerCode = byId("providerResearchProvider").value;
+    const topic = byId("providerResearchTopic").value.trim();
+    const findings = byId("providerResearchFindings").value.trim();
+    const evidence = byId("providerResearchEvidence").value.trim();
+    const questions = byId("providerResearchQuestions").value.trim();
+    const status = byId("providerResearchStatus").value;
+
+    if (topic.length < 2 || topic.length > 150) {
+      throw new Error("Research topic must be between 2 and 150 characters.");
+    }
+    if (findings.length < 2 || findings.length > 10000) {
+      throw new Error("Findings must be between 2 and 10000 characters.");
+    }
+
+    const { data, error } = await supabaseClient.rpc(
+      "nexus_admin_provider_research_record_v1",
+      {
+        p_provider_code: providerCode,
+        p_research_topic: topic,
+        p_findings: findings,
+        p_evidence_reference: evidence || null,
+        p_outstanding_questions: questions || null,
+        p_verification_status: status
+      }
+    );
+
+    if (error) throw error;
+    if (typeof data !== "string" || !data) {
+      throw new Error("The database did not confirm the saved research record.");
+    }
+
+    byId("providerResearchTopic").value = "";
+    byId("providerResearchFindings").value = "";
+    byId("providerResearchEvidence").value = "";
+    byId("providerResearchQuestions").value = "";
+    byId("providerResearchStatus").value = "unverified";
+
+    setProviderResearchFormMessage("Research finding saved successfully. Refreshing research history…");
+    await loadProviderResearch();
+    setProviderResearchFormMessage("Research finding saved. Record ID: " + data);
+  } catch (error) {
+    console.error("Provider research recording error:", error);
+    setProviderResearchFormMessage(
+      error.message || "Research could not be saved. Check active owner access and the database function.",
+      true
+    );
+  } finally {
+    button.disabled = false;
+  }
+});
+
 function setProviderMilestoneHistoryMessage(text, isError = false) {
   const el = byId("providerMilestoneHistoryMessage");
   el.textContent = text;
@@ -1116,6 +1256,7 @@ function showAdmin(role, user) {
   loadRiskMonitoring();
   loadBrokerAccounts();
   loadBrokerProviderReadiness();
+  loadProviderResearch();
   loadProviderMilestoneHistory();
   loadBrokerAuditEvents();
   loadBrokerSecurityAuditEvents();
