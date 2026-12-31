@@ -462,6 +462,13 @@ function selectPayoutForAction(payout) {
     " · Current status: " + (payout.payout_status || "unknown") +
     ". The server will verify challenge and payment eligibility before any approval."
   );
+  const restoreButton = byId("restoreTestPayoutButton");
+  if (restoreButton) {
+    restoreButton.hidden = !(
+      payout.id === "a386cf74-9bab-4b92-b130-de6b2b0eeace" &&
+      payout.payout_status === "rejected"
+    );
+  }
   byId("payoutActionPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -551,6 +558,44 @@ async function processSelectedPayout(action) {
     button.disabled = false;
   }
 }
+
+async function restoreAccidentalTestPayout() {
+  const targetId = "a386cf74-9bab-4b92-b130-de6b2b0eeace";
+  if (
+    !selectedPayoutForAction ||
+    (selectedPayoutForAction.id || selectedPayoutForAction.payout_id) !== targetId ||
+    selectedPayoutForAction.payout_status !== "rejected"
+  ) {
+    setPayoutActionMessage("Select the specific rejected test payout before restoring it.", true);
+    return;
+  }
+
+  if (!window.confirm("Restore this specific accidentally rejected $100 test payout to pending? This does not approve or pay it. The original rejection will remain in the audit history and a restoration entry will be added.")) return;
+
+  const button = byId("restoreTestPayoutButton");
+  button.disabled = true;
+  setPayoutActionMessage("Restoring the specific test payout securely…");
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_restore_test_payout_v1");
+    if (error) throw error;
+    if (data?.success !== true) {
+      throw new Error(data?.message || "The server did not confirm restoration.");
+    }
+    selectedPayoutForAction = null;
+    byId("selectedPayoutId").value = "";
+    button.hidden = true;
+    setPayoutActionMessage("Specific test payout restored to pending. Refreshing register and audit history…");
+    await Promise.all([loadPayouts(), loadAdminOverview(), loadAuditLogs()]);
+    setPayoutActionMessage("Restoration confirmed. The $100 payout is pending again; no approval or payment was made.");
+  } catch (error) {
+    console.error("Test payout restoration error:", error);
+    setPayoutActionMessage(error.message || "Restoration failed; no successful change was confirmed.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("restoreTestPayoutButton").addEventListener("click", restoreAccidentalTestPayout);
 
 byId("payoutApproveButton").addEventListener("click", () => processSelectedPayout("approve"));
 byId("payoutRejectButton").addEventListener("click", () => processSelectedPayout("reject"));
