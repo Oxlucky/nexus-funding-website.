@@ -164,6 +164,40 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;font:700
     </table>
   </div>
 </section>
+  <!-- NEXUS FUNDING PAYOUT ACTION PANEL -->
+<section class="overview" id="payoutActionPanel" aria-labelledby="payoutActionTitle">
+  <div class="eyebrow">OWNER CONTROLS</div>
+  <h2 id="payoutActionTitle" style="font:700 20px var(--display);margin:7px 0 8px">
+    Process payout
+  </h2>
+
+  <p class="sub">Select a payout from the register to manage its status.</p>
+
+  <div id="payoutActionMessage" class="notice" aria-live="polite">
+    No payout selected.
+  </div>
+
+  <input type="hidden" id="selectedPayoutId">
+
+  <div style="display:grid;gap:12px;margin-top:14px">
+    <label for="payoutApprovedAmount">Approved amount (USD)</label>
+    <input id="payoutApprovedAmount" type="number" min="0.01" step="0.01" placeholder="Enter approved amount">
+
+    <label for="payoutPaymentReference">Payment reference</label>
+    <input id="payoutPaymentReference" type="text" placeholder="Enter payment reference">
+
+    <label for="payoutAdminNotes">Admin notes</label>
+    <textarea id="payoutAdminNotes" rows="3" placeholder="Optional administrator notes"></textarea>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" id="payoutApproveButton">Approve</button>
+      <button type="button" id="payoutRejectButton">Reject</button>
+      <button type="button" id="payoutProcessingButton">Mark processing</button>
+      <button type="button" id="payoutPaidButton">Mark as paid</button>
+    </div>
+  </div>
+</section>
+<!-- END PAYOUT ACTION PANEL -->
 
 
 <section class="overview" aria-labelledby="riskManagementTitle">
