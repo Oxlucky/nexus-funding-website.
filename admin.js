@@ -439,6 +439,125 @@ function setPayoutListMessage(text, isError = false) {
   el.hidden = false;
 }
 
+let selectedPayoutForAction = null;
+
+function setPayoutActionMessage(text, isError = false) {
+  const el = byId("payoutActionMessage");
+  if (!el) return;
+  el.textContent = text;
+  el.className = isError ? "notice message error" : "notice";
+  el.hidden = false;
+}
+
+function selectPayoutForAction(payout) {
+  selectedPayoutForAction = payout;
+  byId("selectedPayoutId").value = payout.id || payout.payout_id || "";
+  byId("payoutApprovedAmount").value = "";
+  byId("payoutPaymentReference").value = payout.payment_reference || "";
+  byId("payoutAdminNotes").value = payout.admin_notes || "";
+  const amount = Number(payout.requested_amount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  setPayoutActionMessage(
+    "Selected " + (payout.display_name || payout.email || "trader") +
+    " · Requested: " + amount + " " + (payout.currency || "USD") +
+    " · Current status: " + (payout.payout_status || "unknown") +
+    ". The server will verify challenge and payment eligibility before any approval."
+  );
+  byId("payoutActionPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function processSelectedPayout(action) {
+  const payoutId = byId("selectedPayoutId").value;
+  if (!payoutId || !selectedPayoutForAction) {
+    setPayoutActionMessage("Select a payout from the register first.", true);
+    return;
+  }
+
+  const currentStatus = selectedPayoutForAction.payout_status;
+  const allowed = {
+    approve: ["pending", "under_review"],
+    reject: ["pending", "under_review"],
+    processing: ["approved"],
+    paid: ["processing"]
+  };
+  if (!allowed[action]?.includes(currentStatus)) {
+    setPayoutActionMessage("This action is not available for the payout's current status (" + (currentStatus || "unknown") + "). Refresh the register before continuing.", true);
+    return;
+  }
+
+  const requestedAmount = Number(selectedPayoutForAction.requested_amount || 0);
+  const approvedAmountInput = byId("payoutApprovedAmount").value.trim();
+  const approvedAmount = approvedAmountInput === "" ? null : Number(approvedAmountInput);
+  const paymentReference = byId("payoutPaymentReference").value.trim();
+  const adminNotes = byId("payoutAdminNotes").value.trim();
+
+  if (action === "approve") {
+    if (!Number.isFinite(approvedAmount) || approvedAmount <= 0) {
+      setPayoutActionMessage("Enter a valid approved amount greater than zero.", true);
+      return;
+    }
+    if (approvedAmount > requestedAmount) {
+      setPayoutActionMessage("The approved amount cannot exceed the requested amount.", true);
+      return;
+    }
+  }
+  if (action === "paid" && !paymentReference) {
+    setPayoutActionMessage("Enter the external payment reference before marking this payout as paid.", true);
+    return;
+  }
+
+  const confirmations = {
+    approve: "Approve this payout amount? The backend will also verify that the challenge has passed and its payment is paid.",
+    reject: "Reject this payout request? This action will be recorded in the audit log.",
+    processing: "Mark this approved payout as processing?",
+    paid: "Confirm that the transfer has already been completed outside NEXUS Funding? Only then should it be marked as paid."
+  };
+  if (!window.confirm(confirmations[action])) return;
+
+  const buttonIds = {
+    approve: "payoutApproveButton",
+    reject: "payoutRejectButton",
+    processing: "payoutProcessingButton",
+    paid: "payoutPaidButton"
+  };
+  const button = byId(buttonIds[action]);
+  button.disabled = true;
+  setPayoutActionMessage("Submitting the " + action + " action securely…");
+
+  try {
+    const { data, error } = await supabaseClient.rpc("nexus_admin_process_payout_v1", {
+      p_payout_id: payoutId,
+      p_action: action,
+      p_approved_amount: action === "approve" ? approvedAmount : null,
+      p_payment_reference: action === "paid" ? paymentReference : null,
+      p_admin_notes: adminNotes || null
+    });
+    if (error) throw error;
+    if (!data || data.success !== true) {
+      throw new Error(data?.message || "The database did not confirm the payout action.");
+    }
+
+    selectedPayoutForAction = null;
+    byId("selectedPayoutId").value = "";
+    byId("payoutApprovedAmount").value = "";
+    byId("payoutPaymentReference").value = "";
+    byId("payoutAdminNotes").value = "";
+    setPayoutActionMessage("Payout action recorded successfully: " + action + ". Refreshing the register and audit history…");
+    await Promise.all([loadPayouts(), loadAdminOverview(), loadAuditLogs()]);
+    setPayoutActionMessage("Payout action recorded successfully: " + action + ". The payout register and audit history have been refreshed.");
+  } catch (error) {
+    console.error("Payout action error:", error);
+    setPayoutActionMessage(error.message || "The payout action failed. No successful change was confirmed.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("payoutApproveButton").addEventListener("click", () => processSelectedPayout("approve"));
+byId("payoutRejectButton").addEventListener("click", () => processSelectedPayout("reject"));
+byId("payoutProcessingButton").addEventListener("click", () => processSelectedPayout("processing"));
+byId("payoutPaidButton").addEventListener("click", () => processSelectedPayout("paid"));
+
+
 async function loadPayouts() {
   const search = byId("payoutSearch").value.trim();
   const status = byId("payoutStatusFilter").value;
@@ -487,6 +606,15 @@ async function loadPayouts() {
         }
         tr.append(td);
       });
+
+      const actionCell = document.createElement("td");
+      actionCell.style.padding = "12px 8px";
+      const selectButton = document.createElement("button");
+      selectButton.type = "button";
+      selectButton.textContent = "Select";
+      selectButton.addEventListener("click", () => selectPayoutForAction(payout));
+      actionCell.append(selectButton);
+      tr.append(actionCell);
       body.append(tr);
     });
     byId("payoutTable").hidden = false;
