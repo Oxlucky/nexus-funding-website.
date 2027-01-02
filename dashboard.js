@@ -97,6 +97,17 @@ async function loadDashboard(){
   }
  }catch(_adminCheckError){ /* Keep the trader dashboard available if admin verification is unavailable. */ }
  byId("accountStatus").textContent="Signed in";
+ // Keep the simulator entry separate from the paid challenge and broker account areas.
+ const portalArea=byId("portalAdminArea");
+ if(portalArea && !byId("simulatorDashboardLink")){
+  const simulatorLink=document.createElement("a");
+  simulatorLink.id="simulatorDashboardLink";
+  simulatorLink.className="admin-link";
+  simulatorLink.href="sim-terminal.html";
+  simulatorLink.textContent="Open Simulator ↗";
+  portalArea.appendChild(simulatorLink);
+ }
+
  byId("traderEmail").textContent=session.user.email||"—";
  byId("createdAt").textContent=formatDate(session.user.created_at);
  const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("display_name,created_at").eq("id",session.user.id).maybeSingle();
