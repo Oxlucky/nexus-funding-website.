@@ -22,7 +22,7 @@ button{border:0;border-radius:5px;background:var(--green);color:#04140c;padding:
 <p class="muted">Create and view your separate NEXUS practice account. This does not change your purchased challenge or broker account.</p>
 <section class="panel">
 <div id="status" class="status" role="status" aria-live="polite">Checking your secure login session…</div>
-<div style="margin-top:16px"><button id="createButton" type="button" disabled>Create / load my $10,000 simulator account</button></div>
+<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button id="createButton" type="button" disabled>Create / load my $10,000 simulator account</button><button id="marketTestButton" type="button" disabled style="background:#c7e8d4">Test EUR/USD market feed</button></div><div id="marketResult" class="status" style="margin-top:12px" hidden aria-live="polite"></div>
 <div id="account" class="account" hidden>
 <div class="metric"><small>Account balance</small><strong id="balance">—</strong></div>
 <div class="metric"><small>Equity</small><strong id="equity">—</strong></div>
